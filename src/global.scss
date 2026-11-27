@@ -498,17 +498,6 @@ ion-content.gate-content::part(scroll) {
   font-size: 1.35rem;
 }
 
-#lector {
-  overflow: hidden;
-  border-radius: 1.1rem;
-  border: 1px solid var(--kpc-line);
-  background: #0c0a14;
-}
-
-#lector video {
-  border-radius: 1.1rem;
-}
-
 .empty {
   color: var(--kpc-muted);
   text-align: center;

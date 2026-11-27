@@ -19,8 +19,10 @@ export class CajaPage implements OnInit, OnDestroy {
   error = '';
   aviso = '';
   camara = '';
+  camaraActiva = false;
   confirmarReset = false;
   private lector: Html5Qrcode | null = null;
+  private leyendo = false;
 
   readonly dinero = dinero;
   readonly nombreCompleto = nombreCompleto;
@@ -44,19 +46,56 @@ export class CajaPage implements OnInit, OnDestroy {
     await this.cerrarCamara();
   }
 
+  ionViewWillLeave(): void {
+    void this.cerrarCamara();
+  }
+
   async abrirCamara(): Promise<void> {
-    this.camara = '';
+    if (this.camaraActiva) {
+      await this.cerrarCamara();
+      return;
+    }
     this.error = '';
+    this.camara = '';
+    this.leyendo = false;
+    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+      this.camara = 'La cámara solo abre en una página segura. Entra por el enlace https o escribe el código.';
+      return;
+    }
+
+    this.camaraActiva = true;
+    let stream: MediaStream;
     try {
-      this.lector = new Html5Qrcode('lector');
-      await this.lector.start(
-        { facingMode: 'environment' },
-        { fps: 8, qrbox: { width: 220, height: 220 } },
-        (texto) => this.zone.run(() => this.usarCodigo(texto)),
-        () => undefined,
-      );
-    } catch {
-      this.camara = 'No se pudo abrir la cámara. Escribe el código a mano.';
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: { facingMode: { ideal: 'environment' } },
+      });
+    } catch (error) {
+      const nombre = error instanceof DOMException ? error.name : '';
+      const bloqueada = nombre === 'NotAllowedError' || nombre === 'PermissionDeniedError' || nombre === 'SecurityError';
+      if (bloqueada) {
+        this.camaraActiva = false;
+        this.camara = this.mensajeCamara(error);
+        return;
+      }
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: true });
+      } catch (segundo) {
+        this.camaraActiva = false;
+        this.camara = this.mensajeCamara(segundo);
+        return;
+      }
+    }
+
+    stream.getTracks().forEach((track) => track.stop());
+    await new Promise((resolver) => window.setTimeout(resolver, 300));
+    if (!this.camaraActiva) {
+      return;
+    }
+    try {
+      await this.iniciarLector();
+    } catch (error) {
+      this.camara = this.mensajeCamara(error);
       await this.cerrarCamara();
     }
   }
@@ -130,24 +169,82 @@ export class CajaPage implements OnInit, OnDestroy {
     void this.router.navigateByUrl('/home', { replaceUrl: true });
   }
 
+  private async iniciarLector(): Promise<void> {
+    await this.soltarLector();
+    this.lector = new Html5Qrcode('kpc-lector', { verbose: false });
+    const camaras = await Html5Qrcode.getCameras().catch(() => []);
+    const trasera = [...camaras].reverse().find((camara) => /back|rear|environment|trasera|wide/i.test(camara.label));
+    const elegida = trasera?.id ?? camaras[camaras.length - 1]?.id ?? camaras[0]?.id;
+    const config = {
+      fps: 10,
+      aspectRatio: 1,
+      qrbox: (ancho: number, alto: number) => {
+        const lado = Math.max(50, Math.floor(Math.min(ancho, alto) * 0.7));
+        return { width: lado, height: lado };
+      },
+    };
+    const alLeer = (texto: string) => this.zone.run(() => this.usarCodigo(texto));
+    if (elegida) {
+      await this.lector.start(elegida, config, alLeer, () => undefined);
+      return;
+    }
+    await this.lector.start({ facingMode: 'environment' }, config, alLeer, () => undefined);
+  }
+
   private usarCodigo(texto: string): void {
-    this.codigo = texto.replace(/^kpc:/i, '').trim();
+    if (this.leyendo) {
+      return;
+    }
+    const codigo = texto.replace(/^kpc:/i, '').trim();
+    if (!codigo) {
+      return;
+    }
+    this.leyendo = true;
+    this.codigo = codigo;
     this.buscar();
     void this.cerrarCamara();
   }
 
   private async cerrarCamara(): Promise<void> {
-    if (!this.lector) {
+    this.camaraActiva = false;
+    this.leyendo = false;
+    await this.soltarLector();
+  }
+
+  private async soltarLector(): Promise<void> {
+    const lector = this.lector;
+    this.lector = null;
+    if (!lector) {
       return;
     }
     try {
-      if (this.lector.isScanning) {
-        await this.lector.stop();
+      if (lector.isScanning) {
+        await lector.stop();
       }
-      this.lector.clear();
     } catch {
-      // The camera element may already be gone.
+      // The camera may already be stopped.
     }
-    this.lector = null;
+    try {
+      lector.clear();
+    } catch {
+      // The viewfinder element may already be gone.
+    }
+  }
+
+  private mensajeCamara(error: unknown): string {
+    const nombre = error instanceof DOMException ? error.name : '';
+    if (!window.isSecureContext || nombre === 'SecurityError') {
+      return 'La cámara solo abre en una página segura. Entra por el enlace https o escribe el código.';
+    }
+    if (nombre === 'NotAllowedError' || nombre === 'PermissionDeniedError') {
+      return 'Permite la cámara cuando el navegador lo pida. Si ya la bloqueaste, ábrela en el candado de la dirección y pulsa Abrir cámara otra vez.';
+    }
+    if (nombre === 'NotFoundError' || nombre === 'DevicesNotFoundError') {
+      return 'Este equipo no tiene cámara. Escribe el código del cliente.';
+    }
+    if (nombre === 'NotReadableError' || nombre === 'TrackStartError' || nombre === 'AbortError') {
+      return 'La cámara está ocupada. Ciérrala en otras apps y pulsa Abrir cámara otra vez.';
+    }
+    return 'No se pudo abrir la cámara. Pulsa Abrir cámara otra vez o escribe el código.';
   }
 }

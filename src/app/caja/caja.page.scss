@@ -1,3 +1,22 @@
 .field-label { display: block; margin-top: 1rem; }
-#lector:empty { display: none; }
-#lector:not(:empty) { min-height: 220px; margin-top: 0.6rem; }
+
+#kpc-lector {
+  display: none;
+}
+
+#kpc-lector.is-on {
+  display: block;
+  width: 100%;
+  min-height: 260px;
+  margin-top: 0.7rem;
+  overflow: hidden;
+  border-radius: 1.1rem;
+  border: 1px solid var(--kpc-line);
+  background: #0c0a14;
+}
+
+#kpc-lector video {
+  width: 100% !important;
+  height: auto !important;
+  border-radius: 1.1rem;
+}

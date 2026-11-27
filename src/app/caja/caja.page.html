@@ -15,10 +15,10 @@
     <img class="brand-logo compact" src="assets/img/logo2.png" alt="KPC Hardware">
     <p class="eyebrow">Cargar puntos</p>
     <h1 class="display-name">Escanear</h1>
-    <div id="lector"></div>
+    <div id="kpc-lector" [class.is-on]="camaraActiva"></div>
     <p class="form-error" *ngIf="camara">{{ camara }}</p>
     <div class="stack">
-      <ion-button expand="block" class="kpc-secondary" (click)="abrirCamara()">Abrir cámara</ion-button>
+      <ion-button expand="block" class="kpc-secondary" (click)="abrirCamara()">{{ camaraActiva ? 'Cerrar cámara' : 'Abrir cámara' }}</ion-button>
     </div>
 
     <label class="field-label" for="codigo">Código del cliente</label>
