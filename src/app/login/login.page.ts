@@ -24,8 +24,8 @@ export class LoginPage {
     this.seguirSiHaySesion();
   }
 
-  entrar(): void {
-    this.error = this.store.entrar(this.correo, this.password) ?? '';
+  async entrar(): Promise<void> {
+    this.error = (await this.store.entrar(this.correo, this.password)) ?? '';
     if (this.error) {
       return;
     }

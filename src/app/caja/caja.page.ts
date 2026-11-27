@@ -132,7 +132,7 @@ export class CajaPage implements OnInit, OnDestroy {
       return;
     }
     this.monto = monto;
-    const resultado = this.store.cargarCompra(this.cliente.codigo, monto, this.reglaId);
+    const resultado = await this.store.cargarCompra(this.cliente.codigo, monto, this.reglaId);
     if (resultado.mensaje) {
       this.error = resultado.mensaje;
       this.aviso = '';
@@ -173,8 +173,8 @@ export class CajaPage implements OnInit, OnDestroy {
     this.confirmarReset = true;
   }
 
-  restablecer(): void {
-    this.store.restablecer();
+  async restablecer(): Promise<void> {
+    await this.store.restablecer();
     void this.router.navigateByUrl('/home', { replaceUrl: true });
   }
 

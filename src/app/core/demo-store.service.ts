@@ -11,6 +11,10 @@ const ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 export class DemoStoreService {
   private readonly dataSubject = new BehaviorSubject<DemoData>(this.cargar());
   private readonly sessionSubject = new BehaviorSubject<string | null>(this.leerSesion());
+  private modoServidor = false;
+  private revisionLocal = 0;
+  private pidiendo = false;
+  private readonly listo: Promise<void>;
 
   readonly data$ = this.dataSubject.asObservable();
   readonly usuario$ = combineLatest([this.data$, this.sessionSubject]).pipe(
@@ -18,9 +22,9 @@ export class DemoStoreService {
   );
 
   constructor(private zone: NgZone) {
-    const refrescar = () => this.zone.run(() => this.recargar());
+    const refrescar = () => this.zone.run(() => void this.recargar());
     window.addEventListener('storage', (event) => {
-      if (event.key === DATA_KEY || event.key === SESSION_KEY) {
+      if (event.key === SESSION_KEY) {
         refrescar();
       }
     });
@@ -30,16 +34,26 @@ export class DemoStoreService {
         refrescar();
       }
     });
+    this.listo = this.recargar();
+    window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        refrescar();
+      }
+    }, 2000);
   }
 
-  recargar(): void {
-    const raw = localStorage.getItem(DATA_KEY);
-    if (raw) {
-      try {
-        this.dataSubject.next(this.asegurarReglas(JSON.parse(raw) as DemoData));
-      } catch {
-        localStorage.removeItem(DATA_KEY);
+  async recargar(): Promise<void> {
+    if (this.pidiendo) {
+      return;
+    }
+    this.pidiendo = true;
+    try {
+      const remoto = await this.traerServidor();
+      if (remoto) {
+        this.publicar(remoto);
       }
+    } finally {
+      this.pidiendo = false;
     }
     const sesion = this.leerSesion();
     if (sesion !== this.sessionSubject.value) {
@@ -52,7 +66,8 @@ export class DemoStoreService {
     return this.dataSubject.value.usuarios.find((usuario) => usuario.id === id) ?? null;
   }
 
-  entrar(correo: string, password: string): string | null {
+  async entrar(correo: string, password: string): Promise<string | null> {
+    await this.listo;
     const usuario = this.dataSubject.value.usuarios.find(
       (item) => item.correo.toLowerCase() === correo.trim().toLowerCase() && item.password === password
     );
@@ -63,35 +78,49 @@ export class DemoStoreService {
     return null;
   }
 
-  registrar(cuenta: CuentaNueva): { mensaje: string; codigo: string } {
-    const data = this.clonar(this.dataSubject.value);
+  async registrar(cuenta: CuentaNueva): Promise<{ mensaje: string; codigo: string }> {
     const correo = cuenta.correo.trim().toLowerCase();
-    if (data.usuarios.some((usuario) => usuario.correo.toLowerCase() === correo)) {
-      return { mensaje: 'Ese correo ya tiene una cuenta.', codigo: '' };
+    let codigo = '';
+    let mensaje = '';
+    const fallo = await this.cambiar((data) => {
+      if (data.usuarios.some((usuario) => usuario.correo.toLowerCase() === correo)) {
+        mensaje = 'Ese correo ya tiene una cuenta.';
+        return mensaje;
+      }
+      const usuario: Usuario = {
+        id: crypto.randomUUID(),
+        nombres: cuenta.nombres.trim(),
+        apellidos: cuenta.apellidos.trim(),
+        correo,
+        password: cuenta.password,
+        telefono: cuenta.telefono.trim(),
+        fechaNacimiento: cuenta.fechaNacimiento,
+        codigo: this.nuevoCodigo(data.usuarios),
+        rol: 'cliente',
+        puntos: 0,
+        debeCambiarPassword: true,
+      };
+      codigo = usuario.codigo;
+      data.usuarios.push(usuario);
+      return null;
+    });
+    if (mensaje) {
+      return { mensaje, codigo: '' };
     }
-    const usuario: Usuario = {
-      id: crypto.randomUUID(),
-      nombres: cuenta.nombres.trim(),
-      apellidos: cuenta.apellidos.trim(),
-      correo,
-      password: cuenta.password,
-      telefono: cuenta.telefono.trim(),
-      fechaNacimiento: cuenta.fechaNacimiento,
-      codigo: this.nuevoCodigo(data.usuarios),
-      rol: 'cliente',
-      puntos: 0,
-      debeCambiarPassword: true,
-    };
-    data.usuarios.push(usuario);
+    if (fallo) {
+      return { mensaje: fallo, codigo: '' };
+    }
     const actual = this.usuarioActual();
-    this.guardar(data);
     if (!actual || actual.rol !== 'caja') {
-      this.fijarSesion(usuario.id);
+      const creado = this.dataSubject.value.usuarios.find((usuario) => usuario.codigo === codigo);
+      if (creado) {
+        this.fijarSesion(creado.id);
+      }
     }
-    return { mensaje: '', codigo: usuario.codigo };
+    return { mensaje: '', codigo };
   }
 
-  cambiarPassword(nueva: string): string | null {
+  async cambiarPassword(nueva: string): Promise<string | null> {
     const actual = this.usuarioActual();
     if (!actual || actual.rol !== 'cliente') {
       return 'Inicia sesión para elegir tu contraseña.';
@@ -99,15 +128,15 @@ export class DemoStoreService {
     if (nueva.trim().length < 6) {
       return 'La contraseña lleva al menos 6 caracteres.';
     }
-    const data = this.clonar(this.dataSubject.value);
-    const usuario = data.usuarios.find((item) => item.id === actual.id);
-    if (!usuario) {
-      return 'No encontré la cuenta.';
-    }
-    usuario.password = nueva;
-    usuario.debeCambiarPassword = false;
-    this.guardar(data);
-    return null;
+    return this.cambiar((data) => {
+      const usuario = data.usuarios.find((item) => item.id === actual.id);
+      if (!usuario) {
+        return 'No encontré la cuenta.';
+      }
+      usuario.password = nueva;
+      usuario.debeCambiarPassword = false;
+      return null;
+    });
   }
 
   salir(): void {
@@ -116,12 +145,18 @@ export class DemoStoreService {
     this.sessionSubject.next(null);
   }
 
-  restablecer(): void {
-    localStorage.removeItem(DATA_KEY);
-    localStorage.removeItem(SESSION_KEY);
-    sessionStorage.removeItem(SESSION_KEY);
-    this.sessionSubject.next(null);
-    this.dataSubject.next(this.cargar());
+  async restablecer(): Promise<void> {
+    await this.listo;
+    if (this.modoServidor) {
+      const respuesta = await fetch('/api/datos', { method: 'DELETE' });
+      if (respuesta.ok) {
+        this.publicar((await respuesta.json()) as DemoData);
+      }
+    } else {
+      localStorage.removeItem(DATA_KEY);
+      this.publicar(this.cargar());
+    }
+    this.salir();
   }
 
   buscarCliente(codigo: string): Usuario | null {
@@ -131,48 +166,60 @@ export class DemoStoreService {
     ) ?? null;
   }
 
-  cargarCompra(codigo: string, monto: number, reglaId: string): { mensaje: string; puntos?: number; descuento?: number; nombre?: string } {
+  async cargarCompra(codigo: string, monto: number, reglaId: string): Promise<{ mensaje: string; puntos?: number; descuento?: number; nombre?: string }> {
     const caja = this.usuarioActual();
     if (!caja || caja.rol !== 'caja') {
       return { mensaje: 'Solo la caja puede aplicar una regla.' };
     }
-    const data = this.clonar(this.dataSubject.value);
-    const regla = data.reglas.find((item) => item.id === reglaId);
-    if (!regla) {
-      return { mensaje: 'Elige el tipo de beneficio.' };
-    }
-    const calculo = calcularRegla(regla, monto);
-    if (!calculo.ok) {
-      return { mensaje: calculo.mensaje };
-    }
-    const normalizado = this.normalizarCodigo(codigo);
-    const cliente = data.usuarios.find(
-      (usuario) => usuario.rol === 'cliente' && usuario.codigo.toLowerCase() === normalizado.toLowerCase()
-    );
-    if (!cliente) {
-      return { mensaje: 'No hay un cliente con ese código.' };
-    }
-    cliente.puntos = Math.round((cliente.puntos + calculo.puntos) * 100) / 100;
-    data.movimientos.unshift({
-      id: crypto.randomUUID(),
-      usuarioId: cliente.id,
-      codigo: cliente.codigo,
-      monto,
-      puntos: calculo.puntos,
-      descuento: calculo.descuento,
-      reglaId: regla.id,
-      reglaNombre: regla.nombre,
-      tipo: regla.tipo,
-      porcentaje: regla.porcentaje,
-      cajaId: caja.id,
-      cajaNombre: `${caja.nombres} ${caja.apellidos}`.trim(),
-      fecha: new Date().toISOString(),
+    const salida: { valor: { mensaje: string; puntos?: number; descuento?: number; nombre?: string } | null } = { valor: null };
+    const fallo = await this.cambiar((data) => {
+      const regla = data.reglas.find((item) => item.id === reglaId);
+      if (!regla) {
+        salida.valor = { mensaje: 'Elige el tipo de beneficio.' };
+        return salida.valor.mensaje;
+      }
+      const calculo = calcularRegla(regla, monto);
+      if (!calculo.ok) {
+        salida.valor = { mensaje: calculo.mensaje };
+        return calculo.mensaje;
+      }
+      const normalizado = this.normalizarCodigo(codigo);
+      const cliente = data.usuarios.find(
+        (usuario) => usuario.rol === 'cliente' && usuario.codigo.toLowerCase() === normalizado.toLowerCase()
+      );
+      if (!cliente) {
+        salida.valor = { mensaje: 'No hay un cliente con ese código.' };
+        return salida.valor.mensaje;
+      }
+      cliente.puntos = Math.round((cliente.puntos + calculo.puntos) * 100) / 100;
+      data.movimientos.unshift({
+        id: crypto.randomUUID(),
+        usuarioId: cliente.id,
+        codigo: cliente.codigo,
+        monto,
+        puntos: calculo.puntos,
+        descuento: calculo.descuento,
+        reglaId: regla.id,
+        reglaNombre: regla.nombre,
+        tipo: regla.tipo,
+        porcentaje: regla.porcentaje,
+        cajaId: caja.id,
+        cajaNombre: `${caja.nombres} ${caja.apellidos}`.trim(),
+        fecha: new Date().toISOString(),
+      });
+      salida.valor = { mensaje: '', puntos: calculo.puntos, descuento: calculo.descuento, nombre: regla.nombre };
+      return null;
     });
-    this.guardar(data);
-    return { mensaje: '', puntos: calculo.puntos, descuento: calculo.descuento, nombre: regla.nombre };
+    if (salida.valor?.mensaje) {
+      return salida.valor;
+    }
+    if (fallo) {
+      return { mensaje: fallo };
+    }
+    return salida.valor ?? { mensaje: 'No se pudo enviar al archivo compartido. Intenta otra vez.' };
   }
 
-  guardarReglas(reglas: Regla[]): string | null {
+  async guardarReglas(reglas: Regla[]): Promise<string | null> {
     const caja = this.usuarioActual();
     if (!caja || caja.rol !== 'caja') {
       return 'Solo la caja puede cambiar las reglas.';
@@ -188,15 +235,15 @@ export class DemoStoreService {
         return 'El monto mínimo no puede ser negativo.';
       }
     }
-    const data = this.clonar(this.dataSubject.value);
-    data.reglas = reglas.map((regla) => ({
-      ...regla,
-      nombre: regla.nombre.trim(),
-      porcentaje: Number(regla.porcentaje),
-      montoMinimo: Number(regla.montoMinimo),
-    }));
-    this.guardar(data);
-    return null;
+    return this.cambiar((data) => {
+      data.reglas = reglas.map((regla) => ({
+        ...regla,
+        nombre: regla.nombre.trim(),
+        porcentaje: Number(regla.porcentaje),
+        montoMinimo: Number(regla.montoMinimo),
+      }));
+      return null;
+    });
   }
 
   private cargar(): DemoData {
@@ -213,9 +260,85 @@ export class DemoStoreService {
     return data;
   }
 
-  private guardar(data: DemoData): void {
-    localStorage.setItem(DATA_KEY, JSON.stringify(data));
-    this.dataSubject.next(data);
+  private async cambiar(aplicar: (data: DemoData) => string | null): Promise<string | null> {
+    await this.listo;
+    for (let intento = 0; intento < 3; intento++) {
+      const remoto = this.modoServidor ? await this.traerServidor() : null;
+      const data = this.clonar(remoto ?? this.dataSubject.value);
+      const error = aplicar(data);
+      if (error) {
+        return error;
+      }
+      if (!this.modoServidor) {
+        this.publicar(data);
+        return null;
+      }
+      const guardado = await this.enviarServidor(data, remoto?.revision ?? 0);
+      if (guardado === 'conflicto') {
+        continue;
+      }
+      if (!guardado) {
+        return 'No se pudo enviar al archivo compartido. Intenta otra vez.';
+      }
+      this.publicar(guardado);
+      return null;
+    }
+    return 'Otro teléfono guardó al mismo tiempo. Intenta otra vez.';
+  }
+
+  private async traerServidor(): Promise<DemoData | null> {
+    try {
+      const respuesta = await fetch('/api/datos', { cache: 'no-store' });
+      if (!respuesta.ok) {
+        return null;
+      }
+      const data = (await respuesta.json()) as DemoData;
+      if (!Array.isArray(data.usuarios) || !Array.isArray(data.reglas) || !Array.isArray(data.movimientos)) {
+        return null;
+      }
+      this.modoServidor = true;
+      return data;
+    } catch {
+      return null;
+    }
+  }
+
+  private async enviarServidor(datos: DemoData, baseRevision: number): Promise<DemoData | 'conflicto' | null> {
+    try {
+      const respuesta = await fetch('/api/datos', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          baseRevision,
+          datos: {
+            reglas: datos.reglas,
+            usuarios: datos.usuarios,
+            movimientos: datos.movimientos,
+          },
+        }),
+      });
+      if (respuesta.status === 409) {
+        return 'conflicto';
+      }
+      if (!respuesta.ok) {
+        return null;
+      }
+      const data = (await respuesta.json()) as DemoData;
+      return Array.isArray(data.usuarios) ? data : null;
+    } catch {
+      return null;
+    }
+  }
+
+  private publicar(data: DemoData): void {
+    const revision = data.revision ?? 0;
+    if (revision < this.revisionLocal) {
+      return;
+    }
+    this.revisionLocal = revision;
+    const listo = this.asegurarReglas(data);
+    localStorage.setItem(DATA_KEY, JSON.stringify(listo));
+    this.dataSubject.next(listo);
   }
 
   private leerSesion(): string | null {

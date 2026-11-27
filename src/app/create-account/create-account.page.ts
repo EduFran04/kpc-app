@@ -32,7 +32,7 @@ export class CreateAccountPage {
     });
   }
 
-  crear(): void {
+  async crear(): Promise<void> {
     if (this.cuentaForm.invalid) {
       this.error = 'Completa los campos. La contraseña lleva al menos 6 caracteres.';
       this.cuentaForm.markAllAsTouched();
@@ -51,7 +51,7 @@ export class CreateAccountPage {
       this.error = 'Las contraseñas no coinciden.';
       return;
     }
-    const resultado = this.store.registrar({
+    const resultado = await this.store.registrar({
       nombres: valor.nombres,
       apellidos: valor.apellidos,
       fechaNacimiento: valor.fecha_nacimiento,

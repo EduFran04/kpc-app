@@ -31,9 +31,9 @@ export class ConfiguracionPage implements OnInit {
     });
   }
 
-  guardar(): void {
+  async guardar(): Promise<void> {
     this.aviso = '';
-    this.error = this.store.guardarReglas(this.reglas) ?? '';
+    this.error = (await this.store.guardarReglas(this.reglas)) ?? '';
     if (!this.error) {
       this.aviso = 'Los tipos quedaron guardados. La siguiente compra usa estos valores.';
     }

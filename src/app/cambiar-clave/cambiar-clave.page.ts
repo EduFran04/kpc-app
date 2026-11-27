@@ -20,12 +20,12 @@ export class CambiarClavePage {
     private router: Router,
   ) {}
 
-  guardar(): void {
+  async guardar(): Promise<void> {
     if (this.password !== this.confirmacion) {
       this.error = 'Las contraseñas no coinciden.';
       return;
     }
-    this.error = this.store.cambiarPassword(this.password) ?? '';
+    this.error = (await this.store.cambiarPassword(this.password)) ?? '';
     if (this.error) {
       return;
     }

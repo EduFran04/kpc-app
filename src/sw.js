@@ -1,4 +1,4 @@
-const VERSION = 'kpc-2026-11-27-lectura';
+const VERSION = 'kpc-2026-11-27-compartido';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(Promise.resolve(VERSION));

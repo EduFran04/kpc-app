@@ -52,6 +52,7 @@ export interface DemoData {
   reglas: Regla[];
   usuarios: Usuario[];
   movimientos: Movimiento[];
+  revision?: number;
 }
 
 export interface CuentaNueva {
