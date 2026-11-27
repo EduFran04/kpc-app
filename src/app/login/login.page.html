@@ -1,13 +1,27 @@
-<ion-header [translucent]="true">
+<ion-header>
   <ion-toolbar>
-    <ion-title>login</ion-title>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>Iniciar sesión</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">login</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content>
+  <section class="kpc-screen">
+    <p class="eyebrow">KPC Hardware</p>
+    <h1 class="display-name">Tu cuenta</h1>
+    <label class="field-label" for="correo">Correo</label>
+    <ion-input id="correo" type="email" fill="outline" [(ngModel)]="correo" placeholder="tucorreo@correo.com"></ion-input>
+    <label class="field-label" for="password">Contraseña</label>
+    <ion-input id="password" type="password" fill="outline" [(ngModel)]="password" placeholder="Contraseña"></ion-input>
+    <p class="form-error" *ngIf="error">{{ error }}</p>
+    <div class="stack">
+      <ion-button expand="block" class="kpc-primary" (click)="entrar()">Entrar</ion-button>
+    </div>
+    <p class="demo-note">
+      Caja de prueba: <strong>caja@kpc.hardware</strong> / caja1234<br>
+      Cliente de prueba: <strong>carlos@kpc.demo</strong> / demo1234
+    </p>
+  </section>
 </ion-content>

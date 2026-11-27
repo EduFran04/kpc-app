@@ -1,0 +1,39 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button (click)="volver()">Volver</ion-button>
+    </ion-buttons>
+    <ion-title>Tipos</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <section class="kpc-screen">
+    <p class="eyebrow">Caja</p>
+    <h1 class="display-name">Qué se aplica</h1>
+    <p class="muted">El nombre se puede corregir. STIVE quedó escrito tal como llegó el dato.</p>
+
+    <article class="rule-card" *ngFor="let regla of reglas">
+      <label class="field-label">Nombre</label>
+      <ion-input [(ngModel)]="regla.nombre"></ion-input>
+      <label class="field-label">Tipo</label>
+      <ion-select [(ngModel)]="regla.tipo" interface="popover" fill="outline">
+        <ion-select-option value="puntos">Puntos por compra</ion-select-option>
+        <ion-select-option value="descuento">Descuento</ion-select-option>
+      </ion-select>
+      <label class="field-label">Porcentaje</label>
+      <ion-input type="number" inputmode="decimal" [(ngModel)]="regla.porcentaje"></ion-input>
+      <label class="field-label">Aplica desde este monto</label>
+      <ion-input type="number" inputmode="decimal" [(ngModel)]="regla.montoMinimo"></ion-input>
+      <ion-toggle [(ngModel)]="regla.restricciones">Restricciones aplican</ion-toggle>
+      <ion-toggle [(ngModel)]="regla.activa">Activa</ion-toggle>
+      <p class="muted">{{ describirRegla(regla) }}</p>
+    </article>
+
+    <p class="form-error" *ngIf="error">{{ error }}</p>
+    <p class="demo-note" *ngIf="aviso">{{ aviso }}</p>
+    <div class="stack">
+      <ion-button expand="block" class="kpc-primary" (click)="guardar()">Guardar tipos</ion-button>
+    </div>
+  </section>
+</ion-content>

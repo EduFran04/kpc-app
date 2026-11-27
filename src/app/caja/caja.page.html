@@ -1,0 +1,68 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Caja</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="configuracion()">Tipos</ion-button>
+      <ion-button (click)="salir()">Salir</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <section class="kpc-screen">
+    <p class="eyebrow">Cargar puntos</p>
+    <h1 class="display-name">Escanear</h1>
+    <div id="lector"></div>
+    <p class="form-error" *ngIf="camara">{{ camara }}</p>
+    <div class="stack">
+      <ion-button expand="block" class="kpc-secondary" (click)="abrirCamara()">Abrir cámara</ion-button>
+    </div>
+
+    <label class="field-label" for="codigo">Código del cliente</label>
+    <ion-input id="codigo" [(ngModel)]="codigo" placeholder="K7M2QX" (keyup.enter)="buscar()"></ion-input>
+    <div class="stack">
+      <ion-button expand="block" class="kpc-primary" (click)="buscar()">Buscar cliente</ion-button>
+    </div>
+
+    <ion-card class="found-card" *ngIf="cliente as persona">
+      <p class="eyebrow">Cliente</p>
+      <h2>{{ nombreCompleto(persona) }}</h2>
+      <p class="client-code">{{ persona.codigo }}</p>
+      <p class="muted">Saldo actual: {{ persona.puntos }} puntos</p>
+      <p class="field-label">Tipo</p>
+      <div class="rule-choices">
+        <button type="button" *ngFor="let regla of reglas" [class.is-on]="reglaId === regla.id" (click)="reglaId = regla.id">
+          <strong>{{ regla.nombre }}</strong>
+          <span>{{ regla.porcentaje }}% · {{ regla.tipo === 'puntos' ? 'Puntos' : 'Descuento' }}</span>
+        </button>
+      </div>
+      <label class="field-label" for="monto">Monto de la compra en dólares</label>
+      <ion-input id="monto" type="number" inputmode="decimal" [(ngModel)]="monto" placeholder="100"></ion-input>
+      <ion-card class="help-card" *ngIf="vistaPrevia() as vista">
+        <p *ngIf="vista.ok && vista.puntos">Suma {{ vista.puntos }} puntos, equivalentes a {{ dinero(vista.puntos) }}.</p>
+        <p *ngIf="vista.ok && vista.descuento">Descuento de {{ dinero(vista.descuento) }}.</p>
+        <p class="form-error" *ngIf="!vista.ok">{{ vista.mensaje }}</p>
+        <p class="muted" *ngIf="reglaElegida()?.restricciones">Restricciones aplican.</p>
+      </ion-card>
+      <div class="stack">
+        <ion-button expand="block" class="kpc-primary" (click)="confirmar()">Aplicar</ion-button>
+      </div>
+    </ion-card>
+
+    <p class="form-error" *ngIf="error">{{ error }}</p>
+    <p class="demo-note" *ngIf="aviso">{{ aviso }}</p>
+
+    <div class="stack">
+      <ion-button expand="block" class="kpc-secondary" (click)="instalar()">Instalar la app con un QR</ion-button>
+      <ion-button expand="block" fill="clear" (click)="pedirRestablecer()">Restablecer datos</ion-button>
+    </div>
+    <ion-card class="help-card" *ngIf="confirmarReset">
+      <h2>Restablecer datos</h2>
+      <p>Vuelven los datos iniciales y se cierra la sesión de caja.</p>
+      <div class="stack">
+        <ion-button expand="block" class="kpc-primary" (click)="restablecer()">Confirmar</ion-button>
+        <ion-button expand="block" class="kpc-secondary" (click)="confirmarReset = false">Cancelar</ion-button>
+      </div>
+    </ion-card>
+  </section>
+</ion-content>

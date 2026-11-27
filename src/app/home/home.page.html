@@ -1,21 +1,16 @@
-<ion-content [fullscreen]="true">
-
-  <ion-row>
-    <ion-col align="center">
-      <img src="assets/img/KPC_logo.png" width="300px">
-    </ion-col>
-  </ion-row>
-
-  <ion-row>
-    <ion-col align="center">
-      <ion-button style="width: 80%; text-transform: capitalize;" (click)="login()">Iniciar Sesión</ion-button>
-    </ion-col>
-  </ion-row>
-
-   <ion-row>
-    <ion-col align="center">
-      <ion-button style="width: 80%; text-transform: capitalize;" (click)="crearCuenta()">Crear Cuenta</ion-button>
-    </ion-col>
-  </ion-row>
-
+<ion-content [fullscreen]="true" class="gate-content">
+  <section class="gate">
+    <div class="gate-copy">
+      <div class="logo-plate">
+        <img src="assets/img/KPC_logo.png" alt="KPC Hardware">
+      </div>
+      <p class="eyebrow">KPC Hardware</p>
+      <h1>¿Ya estás listo?</h1>
+      <p class="concept">Otro nivel, sin sacrificios.</p>
+    </div>
+    <div class="gate-actions">
+      <ion-button expand="block" class="kpc-primary" (click)="crearCuenta()">Crear cuenta</ion-button>
+      <ion-button expand="block" class="kpc-secondary" (click)="login()">Iniciar sesión</ion-button>
+    </div>
+  </section>
 </ion-content>

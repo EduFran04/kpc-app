@@ -1,0 +1,74 @@
+{
+  "reglas": [
+    {
+      "id": "stive",
+      "nombre": "STIVE",
+      "tipo": "descuento",
+      "porcentaje": 5,
+      "montoMinimo": 0,
+      "restricciones": true,
+      "activa": true
+    },
+    {
+      "id": "taller",
+      "nombre": "Taller",
+      "tipo": "descuento",
+      "porcentaje": 10,
+      "montoMinimo": 0,
+      "restricciones": false,
+      "activa": true
+    },
+    {
+      "id": "compra-100",
+      "nombre": "Puntos por compra",
+      "tipo": "puntos",
+      "porcentaje": 10,
+      "montoMinimo": 100,
+      "restricciones": false,
+      "activa": true
+    }
+  ],
+  "usuarios": [
+    {
+      "id": "caja-kpc",
+      "nombres": "Caja",
+      "apellidos": "KPC",
+      "correo": "caja@kpc.hardware",
+      "password": "caja1234",
+      "telefono": "",
+      "fechaNacimiento": "",
+      "codigo": "CAJA01",
+      "rol": "caja",
+      "puntos": 0
+    },
+    {
+      "id": "cliente-carlos",
+      "nombres": "Carlos",
+      "apellidos": "Demo",
+      "correo": "carlos@kpc.demo",
+      "password": "demo1234",
+      "telefono": "70000000",
+      "fechaNacimiento": "1998-04-12",
+      "codigo": "K7M2QX",
+      "rol": "cliente",
+      "puntos": 50
+    }
+  ],
+  "movimientos": [
+    {
+      "id": "mov-1",
+      "usuarioId": "cliente-carlos",
+      "codigo": "K7M2QX",
+      "monto": 500,
+      "puntos": 50,
+      "descuento": 0,
+      "reglaId": "compra-100",
+      "reglaNombre": "Puntos por compra",
+      "tipo": "puntos",
+      "porcentaje": 10,
+      "cajaId": "caja-kpc",
+      "cajaNombre": "Caja KPC",
+      "fecha": "2026-11-25T18:05:00.000Z"
+    }
+  ]
+}

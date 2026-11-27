@@ -1,73 +1,34 @@
-<ion-header [translucent]="true">
+<ion-header>
   <ion-toolbar>
-    <ion-title>Crear Cuenta</ion-title>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>Crear cuenta</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-row>
-    <ion-col>
-      <ion-card>
-        <ion-grid style="margin: 5px;">
-          <ion-row >
-            <form [formGroup]="cuentaForm" style="width: 100%;">
-
-              <ion-label>Nombres:</ion-label>
-              <ion-input type="text" formControlName="nombres" fill="outline">
-                <ion-icon slot="start" name="person" aria-hidden="true"></ion-icon>
-              </ion-input>
-
-              <br>
-
-              <ion-label>Apellidos:</ion-label>
-              <ion-input type="text" formControlName="apellidos" fill="outline">
-                <ion-icon slot="start" name="people" aria-hidden="true"></ion-icon>
-              </ion-input>
-
-              <br>
-
-              <ion-label>Fecha de nacimiento:</ion-label>
-              <ion-input type="date" formControlName="fecha_nacimiento" fill="outline">
-                <ion-icon slot="start" name="calendar" aria-hidden="true"></ion-icon>
-              </ion-input>
-
-              <br>
-
-              <ion-label>Correo:</ion-label>
-              <ion-input type="email" formControlName="correo"  fill="outline">
-                <ion-icon slot="start" name="mail" aria-hidden="true"></ion-icon>
-              </ion-input>
-
-              <br>
-
-              <ion-label>Teléfono:</ion-label>
-              <ion-input type="number" formControlName="telefono"  fill="outline">
-                <ion-icon slot="start" name="call" aria-hidden="true"></ion-icon>
-              </ion-input>
-
-              <br>
-
-              <ion-label>Contraseña:</ion-label>
-              <ion-input type="password" formControlName="password"  fill="outline">
-                <ion-icon slot="start" name="lock-closed" aria-hidden="true"></ion-icon>
-              </ion-input>
-
-              <br>
-
-              <ion-label>Confirmar contraseña:</ion-label>
-              <ion-input type="password" formControlName="password_conf"  fill="outline">
-                <ion-icon slot="start" name="lock-closed" aria-hidden="true"></ion-icon>
-              </ion-input>
-
-            </form>
-          </ion-row>
-          <ion-row>
-            <ion-col align="center">
-              <ion-button class="btnMain" (click)="login()" style="width: 80%; text-transform: capitalize;">Continuar</ion-button>
-            </ion-col>
-          </ion-row>
-        </ion-grid>
-      </ion-card>
-    </ion-col>
-  </ion-row>
+<ion-content>
+  <section class="kpc-screen">
+    <form [formGroup]="cuentaForm">
+      <label class="field-label">Nombres</label>
+      <ion-input type="text" formControlName="nombres" fill="outline"></ion-input>
+      <label class="field-label">Apellidos</label>
+      <ion-input type="text" formControlName="apellidos" fill="outline"></ion-input>
+      <label class="field-label">Fecha de nacimiento</label>
+      <ion-input type="date" formControlName="fecha_nacimiento" fill="outline"></ion-input>
+      <label class="field-label">Correo</label>
+      <ion-input type="email" formControlName="correo" fill="outline"></ion-input>
+      <label class="field-label">Teléfono</label>
+      <ion-input type="tel" formControlName="telefono" fill="outline"></ion-input>
+      <label class="field-label">Contraseña</label>
+      <ion-input type="password" formControlName="password" fill="outline"></ion-input>
+      <label class="field-label">Confirmar contraseña</label>
+      <ion-input type="password" formControlName="password_conf" fill="outline"></ion-input>
+    </form>
+    <p class="form-error" *ngIf="error">{{ error }}</p>
+    <div class="stack">
+      <ion-button expand="block" class="kpc-primary" (click)="crear()">Crear cuenta</ion-button>
+    </div>
+    <p class="demo-note">El correo sirve para entrar. El código de la tienda se crea solo y es distinto del correo.</p>
+  </section>
 </ion-content>

@@ -1,6 +1,7 @@
-import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
-import { NavController } from '@ionic/angular/nav-controller';
+import { Component } from '@angular/core';
+import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
+import { DemoStoreService } from '../core/demo-store.service';
 
 @Component({
   selector: 'app-create-account',
@@ -8,34 +9,55 @@ import { NavController } from '@ionic/angular/nav-controller';
   styleUrls: ['./create-account.page.scss'],
   standalone: false,
 })
-export class CreateAccountPage implements OnInit {
-
+export class CreateAccountPage {
   cuentaForm: FormGroup;
+  error = '';
 
-  usuario: any;
-  constructor(public formBuilder: FormBuilder, private navControl: NavController) {
-
-    this.cuentaForm = this.formBuilder.group({
-      nombres: new FormControl(),
-      apellidos: new FormControl(),
-      fecha_nacimiento: new FormControl(),
-      correo: new FormControl(),
-      telefono: new FormControl(),
-      password: new FormControl(),
-      password_conf: new FormControl(),
+  constructor(
+    formBuilder: FormBuilder,
+    private store: DemoStoreService,
+    private router: Router,
+  ) {
+    this.cuentaForm = formBuilder.group({
+      nombres: new FormControl('', Validators.required),
+      apellidos: new FormControl('', Validators.required),
+      fecha_nacimiento: new FormControl('', Validators.required),
+      correo: new FormControl('', [Validators.required, Validators.email]),
+      telefono: new FormControl('', Validators.required),
+      password: new FormControl('', [Validators.required, Validators.minLength(6)]),
+      password_conf: new FormControl('', Validators.required),
     });
   }
 
-  ngOnInit() {
+  crear(): void {
+    if (this.cuentaForm.invalid) {
+      this.error = 'Completa los campos. La contraseña lleva al menos 6 caracteres.';
+      this.cuentaForm.markAllAsTouched();
+      return;
+    }
+    const valor = this.cuentaForm.value as {
+      nombres: string;
+      apellidos: string;
+      fecha_nacimiento: string;
+      correo: string;
+      telefono: string;
+      password: string;
+      password_conf: string;
+    };
+    if (valor.password !== valor.password_conf) {
+      this.error = 'Las contraseñas no coinciden.';
+      return;
+    }
+    this.error = this.store.registrar({
+      nombres: valor.nombres,
+      apellidos: valor.apellidos,
+      fechaNacimiento: valor.fecha_nacimiento,
+      correo: valor.correo,
+      telefono: valor.telefono,
+      password: valor.password,
+    }) ?? '';
+    if (!this.error) {
+      this.router.navigateByUrl('/cliente/inicio');
+    }
   }
-
-  login(){
-    this.usuario = this.cuentaForm.value
-
-    localStorage.setItem('usuario', JSON.stringify(this.usuario));
-
-    this.navControl.navigateRoot('main');
-
-  }
-
 }

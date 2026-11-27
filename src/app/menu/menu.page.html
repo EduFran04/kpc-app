@@ -1,0 +1,18 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Menú</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <section class="kpc-screen" *ngIf="usuario as persona">
+    <img class="brand-logo compact" src="assets/img/KPC_logo.png" alt="">
+    <p class="eyebrow">Cliente</p>
+    <h1 class="display-name">{{ persona.nombres }}</h1>
+    <p class="muted">{{ persona.correo }}</p>
+    <p class="code-chip">{{ persona.codigo }}</p>
+    <div class="stack">
+      <ion-button expand="block" class="kpc-primary" (click)="salir()">Cerrar sesión</ion-button>
+    </div>
+  </section>
+</ion-content>

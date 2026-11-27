@@ -1,23 +1,35 @@
-<ion-header >
-  <ion-toolbar>
-    <ion-title>main</ion-title>
-  </ion-toolbar>
-</ion-header>
-
 <ion-content>
+  <section class="kpc-screen" *ngIf="usuario as persona">
+    <header class="dash-hero">
+      <img class="brand-logo compact" src="assets/img/logo2.png" alt="KPC Hardware">
+      <p class="eyebrow">Bienvenido de vuelta</p>
+      <h1 class="display-name">{{ persona.nombres }}</h1>
+      <p class="code-chip">{{ persona.codigo }}</p>
+    </header>
 
-  <ion-card>
-    <img src="assets/img/logo2.png" width="300px" align="center">
-    <ion-card-header>
-      <ion-card-title>Bienvenido {{usuario.nombres}}</ion-card-title>
-    </ion-card-header>
-
-    <ion-card-content>
-      <div align="center">
-        <ion-card-title>Puntos Acumulados</ion-card-title>
-        <ion-card-title>{{puntos}}</ion-card-title>
+    <ion-card class="points-card lift" *ngIf="usuario">
+      <div class="points-grid">
+        <div>
+          <span>PUNTOS</span>
+          <strong>{{ persona.puntos }}</strong>
+          <span>Disponibles</span>
+        </div>
+        <div>
+          <span>VALEN</span>
+          <strong class="money">{{ dinero(valorEnDolares()) }}</strong>
+          <span>De descuento</span>
+        </div>
       </div>
-    </ion-card-content>
-  </ion-card>
+    </ion-card>
 
+    <div class="stack">
+      <ion-button expand="block" class="kpc-secondary" (click)="ayuda = !ayuda">¿Cómo acumular puntos?</ion-button>
+    </div>
+
+    <ion-card class="help-card" *ngIf="ayuda">
+      <h2>En caja</h2>
+      <p *ngFor="let regla of reglas"><strong>{{ regla.nombre }}.</strong> {{ describirRegla(regla) }}</p>
+      <p class="muted">Un punto vale un dólar. Toca el botón rojo y muestra tu código.</p>
+    </ion-card>
+  </section>
 </ion-content>

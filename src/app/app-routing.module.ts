@@ -1,10 +1,11 @@
 import { NgModule } from '@angular/core';
 import { PreloadAllModules, RouterModule, Routes } from '@angular/router';
+import { cajaGuard, clienteGuard } from './core/auth.guards';
 
 const routes: Routes = [
   {
     path: 'home',
-    loadChildren: () => import('./home/home.module').then( m => m.HomePageModule)
+    loadChildren: () => import('./home/home.module').then(m => m.HomePageModule)
   },
   {
     path: '',
@@ -13,15 +14,31 @@ const routes: Routes = [
   },
   {
     path: 'login',
-    loadChildren: () => import('./login/login.module').then( m => m.LoginPageModule)
+    loadChildren: () => import('./login/login.module').then(m => m.LoginPageModule)
   },
   {
     path: 'create-account',
-    loadChildren: () => import('./create-account/create-account.module').then( m => m.CreateAccountPageModule)
+    loadChildren: () => import('./create-account/create-account.module').then(m => m.CreateAccountPageModule)
+  },
+  {
+    path: 'instalar',
+    canActivate: [cajaGuard],
+    loadChildren: () => import('./instalar/instalar.module').then(m => m.InstalarPageModule)
+  },
+  {
+    path: 'cliente',
+    canActivate: [clienteGuard],
+    loadChildren: () => import('./cliente/cliente.module').then(m => m.ClientePageModule)
+  },
+  {
+    path: 'caja',
+    canActivate: [cajaGuard],
+    loadChildren: () => import('./caja/caja.module').then(m => m.CajaPageModule)
   },
   {
     path: 'main',
-    loadChildren: () => import('./main/main.module').then( m => m.MainPageModule)
+    redirectTo: 'cliente/inicio',
+    pathMatch: 'full'
   },
 ];
 

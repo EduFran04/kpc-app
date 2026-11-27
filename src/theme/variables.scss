@@ -1,2 +1,35 @@
-// For information on how to create your own theme, please refer to:
-// https://ionicframework.com/docs/theming/
+:root {
+  --ion-color-primary: #fa2f1e;
+  --ion-color-primary-rgb: 250, 47, 30;
+  --ion-color-primary-contrast: #1a0908;
+  --ion-color-primary-contrast-rgb: 26, 9, 8;
+  --ion-color-primary-shade: #dc291a;
+  --ion-color-primary-tint: #fb4435;
+
+  --ion-color-secondary: #36c5f0;
+  --ion-color-secondary-rgb: 54, 197, 240;
+  --ion-color-secondary-contrast: #171526;
+  --ion-color-secondary-contrast-rgb: 23, 21, 38;
+  --ion-color-secondary-shade: #30add3;
+  --ion-color-secondary-tint: #4acbf2;
+
+  --ion-background-color: #171526;
+  --ion-background-color-rgb: 23, 21, 38;
+  --ion-text-color: #f6f4fb;
+  --ion-text-color-rgb: 246, 244, 251;
+  --ion-item-background: #221f33;
+  --ion-card-background: #221f33;
+  --ion-toolbar-background: #171526;
+  --ion-toolbar-color: #f6f4fb;
+  --ion-tab-bar-background: #221f33;
+  --ion-font-family: "Montserrat", "Segoe UI", sans-serif;
+
+  --kpc-bg: #171526;
+  --kpc-raise: #221f33;
+  --kpc-ink: #f6f4fb;
+  --kpc-muted: #c8c2d4;
+  --kpc-red: #fa2f1e;
+  --kpc-cyan: #36c5f0;
+  --kpc-line: rgba(246, 244, 251, 0.14);
+  --kpc-display: "Montserrat", "Segoe UI", sans-serif;
+}

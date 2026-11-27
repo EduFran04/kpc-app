@@ -1,0 +1,42 @@
+<ion-tabs>
+  <ion-tab-bar slot="bottom" class="kpc-tabbar">
+    <ion-tab-button tab="inicio">
+      <ion-icon name="home"></ion-icon>
+      <ion-label>Inicio</ion-label>
+    </ion-tab-button>
+    <ion-tab-button tab="movimientos">
+      <ion-icon name="receipt"></ion-icon>
+      <ion-label>Movimientos</ion-label>
+    </ion-tab-button>
+    <button type="button" class="qr-fab" aria-label="Mostrar mi código" (click)="abrirQr()">
+      <ion-icon name="qr-code"></ion-icon>
+    </button>
+    <ion-tab-button tab="menu">
+      <ion-icon name="menu"></ion-icon>
+      <ion-label>Menú</ion-label>
+    </ion-tab-button>
+  </ion-tab-bar>
+</ion-tabs>
+
+<ion-modal [isOpen]="qrAbierto" (didDismiss)="qrAbierto = false" (didPresent)="pintarQr()">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>Tu código</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="qrAbierto = false">Cerrar</ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content>
+      <section class="kpc-screen" *ngIf="usuario as persona">
+        <p class="eyebrow">Muéstralo en caja</p>
+        <p class="code-chip">{{ persona.codigo }}</p>
+        <div class="qr-frame">
+          <canvas #qrCanvas width="220" height="220"></canvas>
+        </div>
+        <p class="muted">Este QR es solo de tus puntos. No sirve para instalar la app.</p>
+      </section>
+    </ion-content>
+  </ng-template>
+</ion-modal>

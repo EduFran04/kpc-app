@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController } from '@ionic/angular/nav-controller';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-home',
@@ -8,15 +8,13 @@ import { NavController } from '@ionic/angular/nav-controller';
   standalone: false,
 })
 export class HomePage {
+  constructor(private router: Router) {}
 
-  constructor(private navControl: NavController) {}
-
-  login() {
-    this.navControl.navigateRoot('login');
+  login(): void {
+    this.router.navigateByUrl('/login');
   }
 
-  crearCuenta(){
-    this.navControl.navigateRoot('create-account');
+  crearCuenta(): void {
+    this.router.navigateByUrl('/create-account');
   }
-
 }

@@ -1,4 +1,6 @@
 import { Component, OnInit } from '@angular/core';
+import { DemoStoreService } from '../core/demo-store.service';
+import { Regla, Usuario, describirRegla, dinero, nombreCompleto } from '../core/models';
 
 @Component({
   selector: 'app-main',
@@ -7,14 +9,25 @@ import { Component, OnInit } from '@angular/core';
   standalone: false,
 })
 export class MainPage implements OnInit {
+  usuario: Usuario | null = null;
+  reglas: Regla[] = [];
+  ayuda = false;
+  readonly dinero = dinero;
+  readonly describirRegla = describirRegla;
+  readonly nombreCompleto = nombreCompleto;
 
-  usuario: any;
-  puntos = 0
-  constructor() { }
+  constructor(private store: DemoStoreService) {}
 
-  ngOnInit() {
-    this.usuario = localStorage.getItem('usuario');
-    this.usuario = JSON.parse(this.usuario);
+  ngOnInit(): void {
+    this.store.usuario$.subscribe((usuario) => {
+      this.usuario = usuario;
+    });
+    this.store.data$.subscribe((data) => {
+      this.reglas = data.reglas.filter((regla) => regla.activa);
+    });
   }
 
+  valorEnDolares(): number {
+    return this.usuario?.puntos ?? 0;
+  }
 }

@@ -1,0 +1,19 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Movimientos</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <section class="kpc-screen">
+    <p class="empty" *ngIf="movimientos.length === 0">Todavía no hay movimientos.</p>
+    <article class="movement" *ngFor="let movimiento of movimientos">
+      <div>
+        <strong>{{ dinero(movimiento.monto) }}</strong>
+        <p class="muted">{{ movimiento.reglaNombre }} · {{ fechaLocal(movimiento.fecha) }}</p>
+      </div>
+      <strong class="money" *ngIf="movimiento.puntos">+{{ movimiento.puntos }}</strong>
+      <strong class="money" *ngIf="movimiento.descuento">-{{ dinero(movimiento.descuento) }}</strong>
+    </article>
+  </section>
+</ion-content>
