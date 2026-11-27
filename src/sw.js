@@ -1,4 +1,4 @@
-const VERSION = 'kpc-2026-11-27-steam';
+const VERSION = 'kpc-2026-11-27-steam2';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(Promise.resolve(VERSION));

@@ -1,4 +1,4 @@
-import { Component, NgZone, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, NgZone, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { AlertController } from '@ionic/angular';
 import { Html5Qrcode } from 'html5-qrcode';
@@ -32,6 +32,7 @@ export class CajaPage implements OnInit, OnDestroy {
     private store: DemoStoreService,
     private router: Router,
     private zone: NgZone,
+    private cambios: ChangeDetectorRef,
     private alertas: AlertController,
   ) {}
 
@@ -112,7 +113,10 @@ export class CajaPage implements OnInit, OnDestroy {
       return;
     }
     await this.store.asegurarCodigoSteam(cliente.codigo);
-    this.cliente = this.store.buscarCliente(cliente.codigo);
+    this.zone.run(() => {
+      this.cliente = this.store.buscarCliente(cliente.codigo);
+      this.cambios.detectChanges();
+    });
   }
 
   reglaElegida(): Regla | undefined {
