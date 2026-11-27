@@ -152,6 +152,19 @@ export class CajaPage implements OnInit, OnDestroy {
     await this.avisar('Listo', this.aviso);
   }
 
+  finalizarCliente(): void {
+    this.cliente = null;
+    this.codigo = '';
+    this.monto = null;
+    this.error = '';
+    this.aviso = '';
+    this.leyendo = false;
+    const puntos = this.reglas.find((regla) => regla.tipo === 'puntos');
+    if (puntos) {
+      this.reglaId = puntos.id;
+    }
+  }
+
   configuracion(): void {
     this.router.navigateByUrl('/caja/configuracion');
   }
