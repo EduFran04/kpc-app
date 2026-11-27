@@ -477,8 +477,11 @@ ion-content.gate-content::part(scroll) {
   background: linear-gradient(145deg, var(--kpc-red), #ec4899, var(--kpc-cyan));
 }
 
-.qr-frame canvas {
+.qr-frame canvas,
+.qr-frame img {
   display: block;
+  width: 220px;
+  height: 220px;
   border-radius: 1.15rem;
   background: white;
 }

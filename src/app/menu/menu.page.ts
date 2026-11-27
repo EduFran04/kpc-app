@@ -30,6 +30,6 @@ export class MenuPage implements OnInit {
 
   salir(): void {
     this.store.salir();
-    this.router.navigateByUrl('/home');
+    void this.router.navigateByUrl('/home', { replaceUrl: true });
   }
 }

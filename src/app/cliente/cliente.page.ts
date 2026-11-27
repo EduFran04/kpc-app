@@ -1,4 +1,4 @@
-import { Component, ElementRef, ViewChild } from '@angular/core';
+import { Component } from '@angular/core';
 import QRCode from 'qrcode';
 import { DemoStoreService } from '../core/demo-store.service';
 import { Usuario } from '../core/models';
@@ -11,9 +11,8 @@ import { Usuario } from '../core/models';
 })
 export class ClientePage {
   qrAbierto = false;
+  qrImagen = '';
   usuario: Usuario | null = null;
-
-  @ViewChild('qrCanvas') qrCanvas?: ElementRef<HTMLCanvasElement>;
 
   constructor(private store: DemoStoreService) {
     this.store.usuario$.subscribe((usuario) => {
@@ -21,19 +20,20 @@ export class ClientePage {
     });
   }
 
-  abrirQr(): void {
-    this.qrAbierto = true;
-  }
-
-  async pintarQr(): Promise<void> {
-    const canvas = this.qrCanvas?.nativeElement;
-    if (!canvas || !this.usuario) {
+  async abrirQr(): Promise<void> {
+    if (!this.usuario) {
       return;
     }
-    await QRCode.toCanvas(canvas, `kpc:${this.usuario.codigo}`, {
-      width: 220,
+    this.qrImagen = await QRCode.toDataURL(`kpc:${this.usuario.codigo}`, {
+      width: 280,
       margin: 1,
       color: { dark: '#171526', light: '#ffffff' },
     });
+    this.qrAbierto = true;
+  }
+
+  cerrarQr(): void {
+    this.qrAbierto = false;
+    this.store.recargar();
   }
 }

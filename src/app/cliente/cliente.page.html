@@ -14,7 +14,7 @@
   </ion-tab-bar>
 </ion-tabs>
 
-<ion-modal [isOpen]="qrAbierto" (didDismiss)="qrAbierto = false" (didPresent)="pintarQr()">
+<ion-modal [isOpen]="qrAbierto" (didDismiss)="cerrarQr()">
   <ng-template>
     <ion-header>
       <ion-toolbar>
@@ -22,7 +22,7 @@
           <span class="title-brand"><img src="assets/img/KPC_logo.png" alt=""> Tu código</span>
         </ion-title>
         <ion-buttons slot="end">
-          <ion-button (click)="qrAbierto = false">Cerrar</ion-button>
+          <ion-button (click)="cerrarQr()">Cerrar</ion-button>
         </ion-buttons>
       </ion-toolbar>
     </ion-header>
@@ -33,7 +33,7 @@
         <h1 class="display-name">{{ persona.nombres }}</h1>
         <p class="code-chip">{{ persona.codigo }}</p>
         <div class="qr-frame">
-          <canvas #qrCanvas width="220" height="220"></canvas>
+          <img [src]="qrImagen" alt="Código {{ persona.codigo }}">
         </div>
       </section>
     </ion-content>

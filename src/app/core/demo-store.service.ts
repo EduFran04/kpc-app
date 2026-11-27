@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, NgZone } from '@angular/core';
 import { BehaviorSubject, combineLatest, map } from 'rxjs';
 import seed from '../../assets/demo-data.json';
 import { CuentaNueva, DemoData, Regla, Usuario, calcularRegla } from './models';
@@ -10,20 +10,41 @@ const ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 @Injectable({ providedIn: 'root' })
 export class DemoStoreService {
   private readonly dataSubject = new BehaviorSubject<DemoData>(this.cargar());
-  private readonly sessionSubject = new BehaviorSubject<string | null>(sessionStorage.getItem(SESSION_KEY));
+  private readonly sessionSubject = new BehaviorSubject<string | null>(this.leerSesion());
 
   readonly data$ = this.dataSubject.asObservable();
   readonly usuario$ = combineLatest([this.data$, this.sessionSubject]).pipe(
     map(([data, id]) => data.usuarios.find((usuario) => usuario.id === id) ?? null)
   );
 
-  constructor() {
+  constructor(private zone: NgZone) {
+    const refrescar = () => this.zone.run(() => this.recargar());
     window.addEventListener('storage', (event) => {
-      if (event.key !== DATA_KEY || !event.newValue) {
-        return;
+      if (event.key === DATA_KEY || event.key === SESSION_KEY) {
+        refrescar();
       }
-      this.dataSubject.next(JSON.parse(event.newValue) as DemoData);
     });
+    window.addEventListener('focus', refrescar);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        refrescar();
+      }
+    });
+  }
+
+  recargar(): void {
+    const raw = localStorage.getItem(DATA_KEY);
+    if (raw) {
+      try {
+        this.dataSubject.next(this.asegurarReglas(JSON.parse(raw) as DemoData));
+      } catch {
+        localStorage.removeItem(DATA_KEY);
+      }
+    }
+    const sesion = this.leerSesion();
+    if (sesion !== this.sessionSubject.value) {
+      this.sessionSubject.next(sesion);
+    }
   }
 
   usuarioActual(): Usuario | null {
@@ -70,12 +91,14 @@ export class DemoStoreService {
   }
 
   salir(): void {
+    localStorage.removeItem(SESSION_KEY);
     sessionStorage.removeItem(SESSION_KEY);
     this.sessionSubject.next(null);
   }
 
   restablecer(): void {
     localStorage.removeItem(DATA_KEY);
+    localStorage.removeItem(SESSION_KEY);
     sessionStorage.removeItem(SESSION_KEY);
     this.sessionSubject.next(null);
     this.dataSubject.next(this.cargar());
@@ -175,8 +198,13 @@ export class DemoStoreService {
     this.dataSubject.next(data);
   }
 
+  private leerSesion(): string | null {
+    return localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY);
+  }
+
   private fijarSesion(id: string): void {
-    sessionStorage.setItem(SESSION_KEY, id);
+    localStorage.setItem(SESSION_KEY, id);
+    sessionStorage.removeItem(SESSION_KEY);
     this.sessionSubject.next(id);
   }
 

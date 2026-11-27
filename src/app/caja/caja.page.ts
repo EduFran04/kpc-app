@@ -114,7 +114,7 @@ export class CajaPage implements OnInit, OnDestroy {
 
   salir(): void {
     this.store.salir();
-    this.router.navigateByUrl('/home');
+    void this.router.navigateByUrl('/home', { replaceUrl: true });
   }
 
   instalar(): void {
@@ -127,7 +127,7 @@ export class CajaPage implements OnInit, OnDestroy {
 
   restablecer(): void {
     this.store.restablecer();
-    this.router.navigateByUrl('/home');
+    void this.router.navigateByUrl('/home', { replaceUrl: true });
   }
 
   private usarCodigo(texto: string): void {

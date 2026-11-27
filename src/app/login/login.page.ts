@@ -18,12 +18,23 @@ export class LoginPage {
     private router: Router,
   ) {}
 
+  ionViewWillEnter(): void {
+    this.seguirSiHaySesion();
+  }
+
   entrar(): void {
     this.error = this.store.entrar(this.correo, this.password) ?? '';
     if (this.error) {
       return;
     }
+    this.seguirSiHaySesion();
+  }
+
+  private seguirSiHaySesion(): void {
     const usuario = this.store.usuarioActual();
-    this.router.navigateByUrl(usuario?.rol === 'caja' ? '/caja' : '/cliente/inicio');
+    if (!usuario) {
+      return;
+    }
+    void this.router.navigateByUrl(usuario.rol === 'caja' ? '/caja' : '/cliente/inicio', { replaceUrl: true });
   }
 }
