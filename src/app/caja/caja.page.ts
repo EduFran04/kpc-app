@@ -1,5 +1,6 @@
 import { Component, NgZone, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { AlertController } from '@ionic/angular';
 import { Html5Qrcode } from 'html5-qrcode';
 import { DemoStoreService } from '../core/demo-store.service';
 import { Regla, ResultadoRegla, Usuario, calcularRegla, dinero, nombreCompleto } from '../core/models';
@@ -31,6 +32,7 @@ export class CajaPage implements OnInit, OnDestroy {
     private store: DemoStoreService,
     private router: Router,
     private zone: NgZone,
+    private alertas: AlertController,
   ) {}
 
   ngOnInit(): void {
@@ -122,25 +124,32 @@ export class CajaPage implements OnInit, OnDestroy {
     return calcularRegla(regla, Number(this.monto));
   }
 
-  confirmar(): void {
-    if (!this.cliente || this.monto === null) {
+  async confirmar(): Promise<void> {
+    const monto = this.leerMonto();
+    if (!this.cliente || monto === null) {
       this.error = 'Busca un cliente y escribe el monto.';
+      await this.avisar('Falta un dato', this.error);
       return;
     }
-    const resultado = this.store.cargarCompra(this.cliente.codigo, Number(this.monto), this.reglaId);
+    this.monto = monto;
+    const resultado = this.store.cargarCompra(this.cliente.codigo, monto, this.reglaId);
     if (resultado.mensaje) {
       this.error = resultado.mensaje;
       this.aviso = '';
+      await this.avisar('No se aplicó', resultado.mensaje);
       return;
     }
     this.error = '';
-    if (resultado.puntos) {
-      this.aviso = `Listo. Se sumaron ${resultado.puntos} puntos a ${this.cliente.nombres}.`;
-    } else {
-      this.aviso = `Listo. Descuento de ${dinero(resultado.descuento ?? 0)} con ${resultado.nombre}.`;
-    }
     this.cliente = this.store.buscarCliente(this.cliente.codigo);
+    const nombre = this.cliente ? nombreCompleto(this.cliente) : 'el cliente';
+    const saldo = this.cliente?.puntos ?? 0;
+    if (resultado.puntos) {
+      this.aviso = `Listo. Se sumaron ${resultado.puntos} puntos a ${nombre}. Nuevo saldo: ${saldo} puntos.`;
+    } else {
+      this.aviso = `Listo. Descuento de ${dinero(resultado.descuento ?? 0)} con ${resultado.nombre}. El saldo de puntos sigue en ${saldo}.`;
+    }
     this.monto = null;
+    await this.avisar('Listo', this.aviso);
   }
 
   configuracion(): void {
@@ -191,7 +200,7 @@ export class CajaPage implements OnInit, OnDestroy {
     await this.lector.start({ facingMode: 'environment' }, config, alLeer, () => undefined);
   }
 
-  private usarCodigo(texto: string): void {
+  private async usarCodigo(texto: string): Promise<void> {
     if (this.leyendo) {
       return;
     }
@@ -201,14 +210,47 @@ export class CajaPage implements OnInit, OnDestroy {
     }
     this.leyendo = true;
     this.codigo = codigo;
+    await this.cerrarCamara();
     this.buscar();
-    void this.cerrarCamara();
+    if (this.cliente) {
+      const puntos = this.reglas.find((regla) => regla.tipo === 'puntos');
+      if (puntos) {
+        this.reglaId = puntos.id;
+      }
+      const tipo = this.reglaElegida();
+      await this.avisar(
+        'Código leído',
+        `Se leyó ${this.cliente.codigo}. Cliente: ${nombreCompleto(this.cliente)}. Saldo actual: ${this.cliente.puntos} puntos. Tipo listo: ${tipo ? tipo.nombre : 'ninguno'}. Escribe el monto y pulsa Aplicar.`
+      );
+      return;
+    }
+    await this.avisar('Código no encontrado', `Se leyó ${codigo}, pero no hay un cliente con ese código.`);
   }
 
   private async cerrarCamara(): Promise<void> {
     this.camaraActiva = false;
-    this.leyendo = false;
     await this.soltarLector();
+  }
+
+  private leerMonto(): number | null {
+    const campo = document.getElementById('monto') as (HTMLElement & { value?: string | number }) | null;
+    const nativo = campo?.querySelector('input')?.value;
+    const escrito = nativo !== undefined && `${nativo}`.trim() !== '' ? nativo : this.monto;
+    if (escrito === null || escrito === undefined || `${escrito}`.trim() === '') {
+      return null;
+    }
+    const numero = Number(escrito);
+    return Number.isFinite(numero) ? numero : null;
+  }
+
+  private async avisar(titulo: string, mensaje: string): Promise<void> {
+    const alerta = await this.alertas.create({
+      header: titulo,
+      message: mensaje,
+      buttons: ['Entendido'],
+      backdropDismiss: false,
+    });
+    await alerta.present();
   }
 
   private async soltarLector(): Promise<void> {
