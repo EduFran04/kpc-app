@@ -27,6 +27,7 @@ export interface Usuario {
   telefono: string;
   fechaNacimiento: string;
   codigo: string;
+  codigoSteam?: string;
   rol: Rol;
   puntos: number;
   debeCambiarPassword?: boolean;

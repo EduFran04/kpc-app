@@ -102,14 +102,17 @@ export class CajaPage implements OnInit, OnDestroy {
     }
   }
 
-  buscar(): void {
+  async buscar(): Promise<void> {
     this.error = '';
     this.aviso = '';
     const cliente = this.store.buscarCliente(this.codigo);
-    this.cliente = cliente;
     if (!cliente) {
+      this.cliente = null;
       this.error = 'No hay un cliente con ese código.';
+      return;
     }
+    await this.store.asegurarCodigoSteam(cliente.codigo);
+    this.cliente = this.store.buscarCliente(cliente.codigo);
   }
 
   reglaElegida(): Regla | undefined {
@@ -224,16 +227,17 @@ export class CajaPage implements OnInit, OnDestroy {
     this.leyendo = true;
     this.codigo = codigo;
     await this.cerrarCamara();
-    this.buscar();
+    await this.buscar();
     if (this.cliente) {
       const puntos = this.reglas.find((regla) => regla.tipo === 'puntos');
       if (puntos) {
         this.reglaId = puntos.id;
       }
       const tipo = this.reglaElegida();
+      const steam = this.cliente.codigoSteam ? ` Código STEAM: ${this.cliente.codigoSteam}.` : '';
       await this.avisar(
         'Código leído',
-        `Se leyó ${this.cliente.codigo}. Cliente: ${nombreCompleto(this.cliente)}. Saldo actual: ${this.cliente.puntos} puntos. Tipo listo: ${tipo ? tipo.nombre : 'ninguno'}. Escribe el monto y pulsa Aplicar.`
+        `Se leyó ${this.cliente.codigo}. Cliente: ${nombreCompleto(this.cliente)}. Saldo actual: ${this.cliente.puntos} puntos.${steam} Tipo listo: ${tipo ? tipo.nombre : 'ninguno'}. Escribe el monto y pulsa Aplicar.`
       );
       return;
     }

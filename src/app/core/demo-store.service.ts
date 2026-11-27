@@ -78,15 +78,17 @@ export class DemoStoreService {
     return null;
   }
 
-  async registrar(cuenta: CuentaNueva): Promise<{ mensaje: string; codigo: string }> {
+  async registrar(cuenta: CuentaNueva): Promise<{ mensaje: string; codigo: string; codigoSteam: string }> {
     const correo = cuenta.correo.trim().toLowerCase();
     let codigo = '';
+    let codigoSteam = '';
     let mensaje = '';
     const fallo = await this.cambiar((data) => {
       if (data.usuarios.some((usuario) => usuario.correo.toLowerCase() === correo)) {
         mensaje = 'Ese correo ya tiene una cuenta.';
         return mensaje;
       }
+      const codigoCliente = this.nuevoCodigo(data.usuarios);
       const usuario: Usuario = {
         id: crypto.randomUUID(),
         nombres: cuenta.nombres.trim(),
@@ -95,20 +97,22 @@ export class DemoStoreService {
         password: cuenta.password,
         telefono: cuenta.telefono.trim(),
         fechaNacimiento: cuenta.fechaNacimiento,
-        codigo: this.nuevoCodigo(data.usuarios),
+        codigo: codigoCliente,
+        codigoSteam: this.nuevoCodigoSteam(data.usuarios, codigoCliente),
         rol: 'cliente',
         puntos: 0,
         debeCambiarPassword: true,
       };
       codigo = usuario.codigo;
+      codigoSteam = usuario.codigoSteam ?? '';
       data.usuarios.push(usuario);
       return null;
     });
     if (mensaje) {
-      return { mensaje, codigo: '' };
+      return { mensaje, codigo: '', codigoSteam: '' };
     }
     if (fallo) {
-      return { mensaje: fallo, codigo: '' };
+      return { mensaje: fallo, codigo: '', codigoSteam: '' };
     }
     const actual = this.usuarioActual();
     if (!actual || actual.rol !== 'caja') {
@@ -117,7 +121,33 @@ export class DemoStoreService {
         this.fijarSesion(creado.id);
       }
     }
-    return { mensaje: '', codigo };
+    return { mensaje: '', codigo, codigoSteam };
+  }
+
+  async asegurarCodigoSteam(codigo: string): Promise<string> {
+    const existente = this.buscarCliente(codigo);
+    if (!existente) {
+      return '';
+    }
+    if (existente.codigoSteam) {
+      return existente.codigoSteam;
+    }
+    let asignado = '';
+    const fallo = await this.cambiar((data) => {
+      const normalizado = this.normalizarCodigo(codigo);
+      const cliente = data.usuarios.find(
+        (usuario) => usuario.rol === 'cliente' && usuario.codigo.toLowerCase() === normalizado.toLowerCase()
+      );
+      if (!cliente) {
+        return 'No hay un cliente con ese código.';
+      }
+      if (!cliente.codigoSteam) {
+        cliente.codigoSteam = this.nuevoCodigoSteam(data.usuarios);
+      }
+      asignado = cliente.codigoSteam;
+      return null;
+    });
+    return fallo ? (existente.codigoSteam ?? '') : asignado;
   }
 
   async cambiarPassword(nueva: string): Promise<string | null> {
@@ -381,13 +411,23 @@ export class DemoStoreService {
   }
 
   private nuevoCodigo(usuarios: Usuario[]): string {
+    return this.codigoLibre(usuarios, '');
+  }
+
+  private nuevoCodigoSteam(usuarios: Usuario[], reservado = ''): string {
+    return `STM-${this.codigoLibre(usuarios, 'STM-', reservado)}`;
+  }
+
+  private codigoLibre(usuarios: Usuario[], prefijo: string, reservado = ''): string {
     for (let intento = 0; intento < 30; intento++) {
-      let codigo = '';
+      let cuerpo = '';
       for (let i = 0; i < 6; i++) {
-        codigo += ALFABETO[Math.floor(Math.random() * ALFABETO.length)];
+        cuerpo += ALFABETO[Math.floor(Math.random() * ALFABETO.length)];
       }
-      if (!usuarios.some((usuario) => usuario.codigo === codigo)) {
-        return codigo;
+      const codigo = `${prefijo}${cuerpo}`;
+      const ocupado = cuerpo === reservado || usuarios.some((usuario) => usuario.codigo === codigo || usuario.codigoSteam === codigo || usuario.codigo === cuerpo);
+      if (!ocupado) {
+        return cuerpo;
       }
     }
     return crypto.randomUUID().slice(0, 6).toUpperCase();

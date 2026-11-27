@@ -13,6 +13,7 @@ export class CreateAccountPage {
   cuentaForm: FormGroup;
   error = '';
   codigoCreado = '';
+  codigoSteam = '';
   verClave = false;
   verConfirma = false;
 
@@ -61,6 +62,7 @@ export class CreateAccountPage {
     });
     this.error = resultado.mensaje;
     this.codigoCreado = resultado.codigo;
+    this.codigoSteam = resultado.codigoSteam;
   }
 
   volver(): void {

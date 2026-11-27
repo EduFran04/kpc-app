@@ -25,6 +25,13 @@
       </div>
     </ion-card>
 
+    <ion-card class="help-card" *ngIf="persona.codigoSteam">
+      <p class="eyebrow">STEAM</p>
+      <h2>Tu código STEAM</h2>
+      <p class="code-chip">{{ persona.codigoSteam }}</p>
+      <p class="muted">5% de descuento. Restricciones aplican. Muéstralo en la tienda.</p>
+    </ion-card>
+
     <div class="stack">
       <ion-button expand="block" class="kpc-secondary" (click)="ayuda = !ayuda">¿Cómo acumular puntos?</ion-button>
     </div>
