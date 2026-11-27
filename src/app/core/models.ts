@@ -29,6 +29,7 @@ export interface Usuario {
   codigo: string;
   rol: Rol;
   puntos: number;
+  debeCambiarPassword?: boolean;
 }
 
 export interface Movimiento {

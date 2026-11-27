@@ -1,4 +1,9 @@
 <ion-app>
   <div class="campaign-line" aria-hidden="true"></div>
   <ion-router-outlet></ion-router-outlet>
+  <div class="update-banner" *ngIf="hayActualizacion">
+    <img src="assets/img/KPC_logo.png" alt="">
+    <p>Hay cambios nuevos.</p>
+    <button type="button" (click)="actualizar()">Descargar</button>
+  </div>
 </ion-app>

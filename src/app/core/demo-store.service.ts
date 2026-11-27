@@ -80,6 +80,7 @@ export class DemoStoreService {
       codigo: this.nuevoCodigo(data.usuarios),
       rol: 'cliente',
       puntos: 0,
+      debeCambiarPassword: true,
     };
     data.usuarios.push(usuario);
     const actual = this.usuarioActual();
@@ -88,6 +89,25 @@ export class DemoStoreService {
       this.fijarSesion(usuario.id);
     }
     return { mensaje: '', codigo: usuario.codigo };
+  }
+
+  cambiarPassword(nueva: string): string | null {
+    const actual = this.usuarioActual();
+    if (!actual || actual.rol !== 'cliente') {
+      return 'Inicia sesión para elegir tu contraseña.';
+    }
+    if (nueva.trim().length < 6) {
+      return 'La contraseña lleva al menos 6 caracteres.';
+    }
+    const data = this.clonar(this.dataSubject.value);
+    const usuario = data.usuarios.find((item) => item.id === actual.id);
+    if (!usuario) {
+      return 'No encontré la cuenta.';
+    }
+    usuario.password = nueva;
+    usuario.debeCambiarPassword = false;
+    this.guardar(data);
+    return null;
   }
 
   salir(): void {

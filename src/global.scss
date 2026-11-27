@@ -35,6 +35,46 @@ ion-app {
   }
 }
 
+.update-banner {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.65rem 0.7rem 0.65rem 0.65rem;
+  background: #221f33;
+  color: var(--kpc-ink);
+  border: 1px solid rgba(54, 197, 240, 0.5);
+  border-radius: 18px;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+}
+
+.update-banner img {
+  width: 36px;
+  height: 36px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.update-banner p {
+  margin: 0;
+  flex: 1;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.update-banner button {
+  border: 0;
+  border-radius: 999px;
+  background: var(--kpc-red);
+  color: #1a0908;
+  font: 700 0.88rem var(--ion-font-family);
+  padding: 0.55rem 0.85rem;
+}
+
 .campaign-line {
   position: absolute;
   top: 0;

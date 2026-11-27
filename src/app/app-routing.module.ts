@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { PreloadAllModules, RouterModule, Routes } from '@angular/router';
-import { cajaGuard, clienteGuard } from './core/auth.guards';
+import { cajaGuard, claveGuard, clienteGuard } from './core/auth.guards';
 
 const routes: Routes = [
   {
@@ -25,6 +25,11 @@ const routes: Routes = [
     path: 'instalar',
     canActivate: [cajaGuard],
     loadChildren: () => import('./instalar/instalar.module').then(m => m.InstalarPageModule)
+  },
+  {
+    path: 'cambiar-clave',
+    canActivate: [claveGuard],
+    loadChildren: () => import('./cambiar-clave/cambiar-clave.module').then(m => m.CambiarClavePageModule)
   },
   {
     path: 'cliente',

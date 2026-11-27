@@ -1,0 +1,21 @@
+<ion-content [fullscreen]="true" class="gate-content">
+  <section class="gate">
+    <div class="gate-copy">
+      <div class="logo-plate">
+        <img src="assets/img/KPC_logo.png" alt="KPC Hardware">
+      </div>
+      <img class="wordmark" src="assets/img/logo2.png" alt="">
+      <p class="eyebrow">Primera vez</p>
+      <h1>Elige tu contraseña</h1>
+      <p class="concept">La que te dieron en caja es temporal. Esta queda solo tuya.</p>
+    </div>
+    <div class="gate-actions">
+      <label class="field-label" for="nueva">Nueva contraseña</label>
+      <ion-input id="nueva" type="password" [(ngModel)]="password" placeholder="Mínimo 6 caracteres"></ion-input>
+      <label class="field-label" for="confirma">Confirmar contraseña</label>
+      <ion-input id="confirma" type="password" [(ngModel)]="confirmacion" placeholder="Repítela"></ion-input>
+      <p class="form-error" *ngIf="error">{{ error }}</p>
+      <ion-button expand="block" class="kpc-primary" (click)="guardar()">Guardar contraseña</ion-button>
+    </div>
+  </section>
+</ion-content>

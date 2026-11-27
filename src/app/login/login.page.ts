@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
+import { rutaDeUsuario } from '../core/auth.guards';
 import { DemoStoreService } from '../core/demo-store.service';
 
 @Component({
@@ -35,6 +36,6 @@ export class LoginPage {
     if (!usuario) {
       return;
     }
-    void this.router.navigateByUrl(usuario.rol === 'caja' ? '/caja' : '/cliente/inicio', { replaceUrl: true });
+    void this.router.navigateByUrl(rutaDeUsuario(usuario), { replaceUrl: true });
   }
 }
