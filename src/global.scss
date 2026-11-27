@@ -35,16 +35,21 @@ ion-app {
   }
 }
 
+#nl-badge-frame,
+#nl-hud-frame {
+  display: none !important;
+}
+
 .update-banner {
   position: absolute;
   left: 12px;
   right: 12px;
-  bottom: calc(14px + env(safe-area-inset-bottom));
-  z-index: 40;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 100;
   display: flex;
   align-items: center;
   gap: 0.7rem;
-  padding: 0.65rem 0.7rem 0.65rem 0.65rem;
+  padding: 0.7rem 0.75rem;
   background: #221f33;
   color: var(--kpc-ink);
   border: 1px solid rgba(54, 197, 240, 0.5);
@@ -62,17 +67,47 @@ ion-app {
 .update-banner p {
   margin: 0;
   flex: 1;
+  min-width: 0;
   font-size: 0.92rem;
   font-weight: 600;
+  line-height: 1.25;
 }
 
 .update-banner button {
+  flex: 0 0 auto;
   border: 0;
   border-radius: 999px;
   background: var(--kpc-red);
   color: #1a0908;
   font: 700 0.88rem var(--ion-font-family);
-  padding: 0.55rem 0.85rem;
+  padding: 0.55rem 0.9rem;
+  white-space: nowrap;
+}
+
+.password-field {
+  position: relative;
+}
+
+.password-field ion-input {
+  --padding-end: 46px;
+}
+
+.password-field .eye {
+  position: absolute;
+  right: 6px;
+  top: 0.35rem;
+  z-index: 2;
+  width: 44px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--kpc-cyan);
+}
+
+.password-field .eye ion-icon {
+  font-size: 22px;
 }
 
 .campaign-line {

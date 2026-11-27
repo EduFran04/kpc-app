@@ -16,7 +16,12 @@
     <label class="field-label" for="correo">Correo</label>
     <ion-input id="correo" type="email" fill="outline" [(ngModel)]="correo" placeholder="tucorreo@correo.com"></ion-input>
     <label class="field-label" for="password">Contraseña</label>
-    <ion-input id="password" type="password" fill="outline" [(ngModel)]="password" placeholder="Contraseña"></ion-input>
+    <div class="password-field">
+      <ion-input id="password" [type]="verClave ? 'text' : 'password'" fill="outline" [(ngModel)]="password" placeholder="Contraseña"></ion-input>
+      <button type="button" class="eye" (click)="verClave = !verClave" [attr.aria-label]="verClave ? 'Ocultar contraseña' : 'Mostrar contraseña'">
+        <ion-icon [name]="verClave ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+      </button>
+    </div>
     <p class="form-error" *ngIf="error">{{ error }}</p>
     <div class="stack">
       <ion-button expand="block" class="kpc-primary" (click)="entrar()">Entrar</ion-button>

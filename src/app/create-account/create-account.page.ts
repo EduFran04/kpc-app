@@ -13,6 +13,8 @@ export class CreateAccountPage {
   cuentaForm: FormGroup;
   error = '';
   codigoCreado = '';
+  verClave = false;
+  verConfirma = false;
 
   constructor(
     formBuilder: FormBuilder,

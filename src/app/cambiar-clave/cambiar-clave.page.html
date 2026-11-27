@@ -11,9 +11,19 @@
     </div>
     <div class="gate-actions">
       <label class="field-label" for="nueva">Nueva contraseña</label>
-      <ion-input id="nueva" type="password" [(ngModel)]="password" placeholder="Mínimo 6 caracteres"></ion-input>
+      <div class="password-field">
+        <ion-input id="nueva" [type]="verNueva ? 'text' : 'password'" [(ngModel)]="password" placeholder="Mínimo 6 caracteres"></ion-input>
+        <button type="button" class="eye" (click)="verNueva = !verNueva" [attr.aria-label]="verNueva ? 'Ocultar contraseña' : 'Mostrar contraseña'">
+          <ion-icon [name]="verNueva ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+        </button>
+      </div>
       <label class="field-label" for="confirma">Confirmar contraseña</label>
-      <ion-input id="confirma" type="password" [(ngModel)]="confirmacion" placeholder="Repítela"></ion-input>
+      <div class="password-field">
+        <ion-input id="confirma" [type]="verConfirma ? 'text' : 'password'" [(ngModel)]="confirmacion" placeholder="Repítela"></ion-input>
+        <button type="button" class="eye" (click)="verConfirma = !verConfirma" [attr.aria-label]="verConfirma ? 'Ocultar contraseña' : 'Mostrar contraseña'">
+          <ion-icon [name]="verConfirma ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+        </button>
+      </div>
       <p class="form-error" *ngIf="error">{{ error }}</p>
       <ion-button expand="block" class="kpc-primary" (click)="guardar()">Guardar contraseña</ion-button>
     </div>

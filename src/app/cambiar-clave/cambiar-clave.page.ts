@@ -12,6 +12,8 @@ export class CambiarClavePage {
   password = '';
   confirmacion = '';
   error = '';
+  verNueva = false;
+  verConfirma = false;
 
   constructor(
     private store: DemoStoreService,

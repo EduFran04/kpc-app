@@ -1,4 +1,4 @@
-const VERSION = 'kpc-2026-11-27-clave';
+const VERSION = 'kpc-2026-11-27-ojo';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(Promise.resolve(VERSION));

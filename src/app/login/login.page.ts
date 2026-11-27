@@ -13,6 +13,7 @@ export class LoginPage {
   correo = '';
   password = '';
   error = '';
+  verClave = false;
 
   constructor(
     private store: DemoStoreService,

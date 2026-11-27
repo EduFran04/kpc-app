@@ -26,9 +26,19 @@
       <label class="field-label">Teléfono</label>
       <ion-input type="tel" formControlName="telefono" fill="outline"></ion-input>
       <label class="field-label">Contraseña temporal</label>
-      <ion-input type="password" formControlName="password" fill="outline"></ion-input>
+      <div class="password-field">
+        <ion-input [type]="verClave ? 'text' : 'password'" formControlName="password" fill="outline"></ion-input>
+        <button type="button" class="eye" (click)="verClave = !verClave" [attr.aria-label]="verClave ? 'Ocultar contraseña' : 'Mostrar contraseña'">
+          <ion-icon [name]="verClave ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+        </button>
+      </div>
       <label class="field-label">Confirmar contraseña</label>
-      <ion-input type="password" formControlName="password_conf" fill="outline"></ion-input>
+      <div class="password-field">
+        <ion-input [type]="verConfirma ? 'text' : 'password'" formControlName="password_conf" fill="outline"></ion-input>
+        <button type="button" class="eye" (click)="verConfirma = !verConfirma" [attr.aria-label]="verConfirma ? 'Ocultar contraseña' : 'Mostrar contraseña'">
+          <ion-icon [name]="verConfirma ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+        </button>
+      </div>
     </form>
     <p class="form-error" *ngIf="error">{{ error }}</p>
     <div class="stack">
