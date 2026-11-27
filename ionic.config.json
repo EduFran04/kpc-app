@@ -1,0 +1,7 @@
+{
+  "name": "app-kpc",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular"
+}
