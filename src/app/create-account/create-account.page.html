@@ -1,0 +1,73 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Crear Cuenta</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-row>
+    <ion-col>
+      <ion-card>
+        <ion-grid style="margin: 5px;">
+          <ion-row >
+            <form [formGroup]="cuentaForm" style="width: 100%;">
+
+              <ion-label>Nombres:</ion-label>
+              <ion-input type="text" formControlName="nombres" fill="outline">
+                <ion-icon slot="start" name="person" aria-hidden="true"></ion-icon>
+              </ion-input>
+
+              <br>
+
+              <ion-label>Apellidos:</ion-label>
+              <ion-input type="text" formControlName="apellidos" fill="outline">
+                <ion-icon slot="start" name="people" aria-hidden="true"></ion-icon>
+              </ion-input>
+
+              <br>
+
+              <ion-label>Fecha de nacimiento:</ion-label>
+              <ion-input type="date" formControlName="fecha_nacimiento" fill="outline">
+                <ion-icon slot="start" name="calendar" aria-hidden="true"></ion-icon>
+              </ion-input>
+
+              <br>
+
+              <ion-label>Correo:</ion-label>
+              <ion-input type="email" formControlName="correo"  fill="outline">
+                <ion-icon slot="start" name="mail" aria-hidden="true"></ion-icon>
+              </ion-input>
+
+              <br>
+
+              <ion-label>Teléfono:</ion-label>
+              <ion-input type="number" formControlName="telefono"  fill="outline">
+                <ion-icon slot="start" name="call" aria-hidden="true"></ion-icon>
+              </ion-input>
+
+              <br>
+
+              <ion-label>Contraseña:</ion-label>
+              <ion-input type="password" formControlName="password"  fill="outline">
+                <ion-icon slot="start" name="lock-closed" aria-hidden="true"></ion-icon>
+              </ion-input>
+
+              <br>
+
+              <ion-label>Confirmar contraseña:</ion-label>
+              <ion-input type="password" formControlName="password_conf"  fill="outline">
+                <ion-icon slot="start" name="lock-closed" aria-hidden="true"></ion-icon>
+              </ion-input>
+
+            </form>
+          </ion-row>
+          <ion-row>
+            <ion-col align="center">
+              <ion-button class="btnMain" (click)="login()" style="width: 80%; text-transform: capitalize;">Continuar</ion-button>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card>
+    </ion-col>
+  </ion-row>
+</ion-content>
