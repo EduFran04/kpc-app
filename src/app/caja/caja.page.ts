@@ -108,6 +108,10 @@ export class CajaPage implements OnInit, OnDestroy {
     this.router.navigateByUrl('/caja/configuracion');
   }
 
+  crearCuenta(): void {
+    this.router.navigateByUrl('/create-account');
+  }
+
   salir(): void {
     this.store.salir();
     this.router.navigateByUrl('/home');

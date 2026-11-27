@@ -1,10 +1,6 @@
 import { AfterViewInit, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import QRCode from 'qrcode';
 
-interface InstalacionDiferida extends Event {
-  prompt(): Promise<void>;
-}
-
 @Component({
   selector: 'app-instalar',
   templateUrl: './instalar.page.html',
@@ -13,31 +9,15 @@ interface InstalacionDiferida extends Event {
 })
 export class InstalarPage implements OnInit, AfterViewInit {
   url = '';
-  puedeInstalar = false;
-  private evento: InstalacionDiferida | null = null;
 
   @ViewChild('qrInstalar') qrInstalar?: ElementRef<HTMLCanvasElement>;
 
-  async ngOnInit(): Promise<void> {
-    this.url = window.location.origin;
-    window.addEventListener('beforeinstallprompt', (event) => {
-      event.preventDefault();
-      this.evento = event as InstalacionDiferida;
-      this.puedeInstalar = true;
-    });
+  ngOnInit(): void {
+    this.url = `${window.location.origin}/bajar.html`;
   }
 
   async ngAfterViewInit(): Promise<void> {
     await this.pintar();
-  }
-
-  async instalar(): Promise<void> {
-    if (!this.evento) {
-      return;
-    }
-    await this.evento.prompt();
-    this.puedeInstalar = false;
-    this.evento = null;
   }
 
   private async pintar(): Promise<void> {

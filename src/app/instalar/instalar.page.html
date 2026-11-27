@@ -3,27 +3,26 @@
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/caja" text=""></ion-back-button>
     </ion-buttons>
-    <ion-title>Instalar</ion-title>
+    <ion-title>
+      <span class="title-brand"><img src="assets/img/KPC_logo.png" alt=""> Instalar</span>
+    </ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
   <section class="kpc-screen">
-    <p class="eyebrow">KPC Hardware</p>
-    <h1 class="display-name">Llévala al celular</h1>
-    <p class="muted">Escanea este QR con la cámara del teléfono. Abre la app y pulsa Instalar.</p>
+    <img class="brand-logo compact" src="assets/img/logo2.png" alt="KPC Hardware">
+    <p class="eyebrow">Caja</p>
+    <h1 class="display-name">QR de instalación</h1>
+    <p class="muted">Al escanearlo se abre el instalador y aparece Instalar. No entra a la app.</p>
     <div class="qr-frame">
       <canvas #qrInstalar width="220" height="220"></canvas>
     </div>
-    <p class="client-code">{{ url }}</p>
-    <div class="stack" *ngIf="puedeInstalar">
-      <ion-button expand="block" class="kpc-primary" (click)="instalar()">Instalar</ion-button>
-    </div>
     <ion-card class="help-card">
       <h2>Android</h2>
-      <p>Chrome muestra Instalar. Si no aparece, abre el menú del navegador y elige Instalar app o Agregar a la pantalla principal.</p>
+      <p>La ventana de Instalar sale sola. Si el navegador la bloquea, el instalador deja un botón Instalar.</p>
       <h2>iPhone</h2>
-      <p>Safari no tiene ese botón. Toca Compartir y luego Agregar a inicio.</p>
+      <p>Safari pide Compartir y luego Agregar a inicio.</p>
     </ion-card>
   </section>
 </ion-content>

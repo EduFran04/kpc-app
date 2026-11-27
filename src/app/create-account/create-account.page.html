@@ -1,14 +1,19 @@
 <ion-header>
   <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-back-button defaultHref="/home" text=""></ion-back-button>
+      <ion-back-button defaultHref="/caja" text=""></ion-back-button>
     </ion-buttons>
-    <ion-title>Crear cuenta</ion-title>
+    <ion-title>
+      <span class="title-brand"><img src="assets/img/KPC_logo.png" alt=""> Nueva cuenta</span>
+    </ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
-  <section class="kpc-screen">
+  <section class="kpc-screen" *ngIf="!codigoCreado">
+    <img class="brand-logo compact" src="assets/img/logo2.png" alt="KPC Hardware">
+    <p class="eyebrow">Caja</p>
+    <h1 class="display-name">Crear cliente</h1>
     <form [formGroup]="cuentaForm">
       <label class="field-label">Nombres</label>
       <ion-input type="text" formControlName="nombres" fill="outline"></ion-input>
@@ -29,6 +34,16 @@
     <div class="stack">
       <ion-button expand="block" class="kpc-primary" (click)="crear()">Crear cuenta</ion-button>
     </div>
-    <p class="demo-note">El correo sirve para entrar. El código de la tienda se crea solo y es distinto del correo.</p>
+  </section>
+
+  <section class="kpc-screen" *ngIf="codigoCreado">
+    <img class="brand-logo compact" src="assets/img/logo2.png" alt="KPC Hardware">
+    <p class="eyebrow">Cliente listo</p>
+    <h1 class="display-name">Cuenta creada</h1>
+    <p class="muted">Este es el código que muestra en caja. El correo sirve para entrar.</p>
+    <p class="code-chip">{{ codigoCreado }}</p>
+    <div class="stack">
+      <ion-button expand="block" class="kpc-primary" (click)="volver()">Volver a caja</ion-button>
+    </div>
   </section>
 </ion-content>

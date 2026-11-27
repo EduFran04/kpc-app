@@ -18,6 +18,7 @@ const routes: Routes = [
   },
   {
     path: 'create-account',
+    canActivate: [cajaGuard],
     loadChildren: () => import('./create-account/create-account.module').then(m => m.CreateAccountPageModule)
   },
   {

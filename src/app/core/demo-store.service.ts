@@ -42,11 +42,11 @@ export class DemoStoreService {
     return null;
   }
 
-  registrar(cuenta: CuentaNueva): string | null {
+  registrar(cuenta: CuentaNueva): { mensaje: string; codigo: string } {
     const data = this.clonar(this.dataSubject.value);
     const correo = cuenta.correo.trim().toLowerCase();
     if (data.usuarios.some((usuario) => usuario.correo.toLowerCase() === correo)) {
-      return 'Ese correo ya tiene una cuenta.';
+      return { mensaje: 'Ese correo ya tiene una cuenta.', codigo: '' };
     }
     const usuario: Usuario = {
       id: crypto.randomUUID(),
@@ -61,9 +61,12 @@ export class DemoStoreService {
       puntos: 0,
     };
     data.usuarios.push(usuario);
+    const actual = this.usuarioActual();
     this.guardar(data);
-    this.fijarSesion(usuario.id);
-    return null;
+    if (!actual || actual.rol !== 'caja') {
+      this.fijarSesion(usuario.id);
+    }
+    return { mensaje: '', codigo: usuario.codigo };
   }
 
   salir(): void {
@@ -180,6 +183,24 @@ export class DemoStoreService {
   private asegurarReglas(data: DemoData): DemoData {
     if (!Array.isArray(data.reglas) || data.reglas.length === 0) {
       data.reglas = JSON.parse(JSON.stringify((seed as DemoData).reglas)) as DemoData['reglas'];
+    }
+    let cambio = false;
+    for (const regla of data.reglas) {
+      if (regla.id === 'stive' || /^stive$/i.test(regla.nombre.trim())) {
+        regla.id = 'steam';
+        regla.nombre = 'STEAM';
+        cambio = true;
+      }
+    }
+    for (const movimiento of data.movimientos ?? []) {
+      if (movimiento.reglaId === 'stive' || /^stive$/i.test(movimiento.reglaNombre ?? '')) {
+        movimiento.reglaId = 'steam';
+        movimiento.reglaNombre = 'STEAM';
+        cambio = true;
+      }
+    }
+    if (cambio) {
+      localStorage.setItem(DATA_KEY, JSON.stringify(data));
     }
     return data;
   }

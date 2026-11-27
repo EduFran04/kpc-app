@@ -1,6 +1,8 @@
 <ion-header>
   <ion-toolbar>
-    <ion-title>Caja</ion-title>
+    <ion-title>
+      <span class="title-brand"><img src="assets/img/KPC_logo.png" alt=""> Caja</span>
+    </ion-title>
     <ion-buttons slot="end">
       <ion-button (click)="configuracion()">Tipos</ion-button>
       <ion-button (click)="salir()">Salir</ion-button>
@@ -10,6 +12,7 @@
 
 <ion-content>
   <section class="kpc-screen">
+    <img class="brand-logo compact" src="assets/img/logo2.png" alt="KPC Hardware">
     <p class="eyebrow">Cargar puntos</p>
     <h1 class="display-name">Escanear</h1>
     <div id="lector"></div>
@@ -52,10 +55,14 @@
     <p class="form-error" *ngIf="error">{{ error }}</p>
     <p class="demo-note" *ngIf="aviso">{{ aviso }}</p>
 
-    <div class="stack">
-      <ion-button expand="block" class="kpc-secondary" (click)="instalar()">Instalar la app con un QR</ion-button>
-      <ion-button expand="block" fill="clear" (click)="pedirRestablecer()">Restablecer datos</ion-button>
-    </div>
+    <article class="admin-card">
+      <p class="eyebrow">Administración</p>
+      <div class="stack">
+        <ion-button expand="block" class="kpc-secondary" (click)="crearCuenta()">Crear cuenta de cliente</ion-button>
+        <ion-button expand="block" class="kpc-secondary" (click)="instalar()">Instalar la app con un QR</ion-button>
+        <ion-button expand="block" fill="clear" (click)="pedirRestablecer()">Restablecer datos</ion-button>
+      </div>
+    </article>
     <ion-card class="help-card" *ngIf="confirmarReset">
       <h2>Restablecer datos</h2>
       <p>Vuelven los datos iniciales y se cierra la sesión de caja.</p>

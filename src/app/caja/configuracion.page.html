@@ -3,15 +3,18 @@
     <ion-buttons slot="start">
       <ion-button (click)="volver()">Volver</ion-button>
     </ion-buttons>
-    <ion-title>Tipos</ion-title>
+    <ion-title>
+      <span class="title-brand"><img src="assets/img/KPC_logo.png" alt=""> Tipos</span>
+    </ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
   <section class="kpc-screen">
+    <img class="brand-logo compact" src="assets/img/logo2.png" alt="KPC Hardware">
     <p class="eyebrow">Caja</p>
     <h1 class="display-name">Qué se aplica</h1>
-    <p class="muted">El nombre se puede corregir. STIVE quedó escrito tal como llegó el dato.</p>
+    <p class="muted">Puedes cambiar el nombre, el porcentaje y desde qué monto aplica.</p>
 
     <article class="rule-card" *ngFor="let regla of reglas">
       <label class="field-label">Nombre</label>

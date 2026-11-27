@@ -1,8 +1,8 @@
 {
   "reglas": [
     {
-      "id": "stive",
-      "nombre": "STIVE",
+      "id": "steam",
+      "nombre": "STEAM",
       "tipo": "descuento",
       "porcentaje": 5,
       "montoMinimo": 0,

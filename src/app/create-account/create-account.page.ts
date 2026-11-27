@@ -12,6 +12,7 @@ import { DemoStoreService } from '../core/demo-store.service';
 export class CreateAccountPage {
   cuentaForm: FormGroup;
   error = '';
+  codigoCreado = '';
 
   constructor(
     formBuilder: FormBuilder,
@@ -48,16 +49,19 @@ export class CreateAccountPage {
       this.error = 'Las contraseñas no coinciden.';
       return;
     }
-    this.error = this.store.registrar({
+    const resultado = this.store.registrar({
       nombres: valor.nombres,
       apellidos: valor.apellidos,
       fechaNacimiento: valor.fecha_nacimiento,
       correo: valor.correo,
       telefono: valor.telefono,
       password: valor.password,
-    }) ?? '';
-    if (!this.error) {
-      this.router.navigateByUrl('/cliente/inicio');
-    }
+    });
+    this.error = resultado.mensaje;
+    this.codigoCreado = resultado.codigo;
+  }
+
+  volver(): void {
+    this.router.navigateByUrl('/caja');
   }
 }

@@ -1,7 +1,10 @@
 <ion-content>
   <section class="kpc-screen" *ngIf="usuario as persona">
     <header class="dash-hero">
-      <img class="brand-logo compact" src="assets/img/logo2.png" alt="KPC Hardware">
+      <div class="brand-row light">
+        <img src="assets/img/KPC_logo.png" alt="">
+        <img class="wordmark" src="assets/img/logo2.png" alt="KPC Hardware">
+      </div>
       <p class="eyebrow">Bienvenido de vuelta</p>
       <h1 class="display-name">{{ persona.nombres }}</h1>
       <p class="code-chip">{{ persona.codigo }}</p>
@@ -29,7 +32,7 @@
     <ion-card class="help-card" *ngIf="ayuda">
       <h2>En caja</h2>
       <p *ngFor="let regla of reglas"><strong>{{ regla.nombre }}.</strong> {{ describirRegla(regla) }}</p>
-      <p class="muted">Un punto vale un dólar. Toca el botón rojo y muestra tu código.</p>
+      <p class="muted">Un punto vale un dólar. El botón rojo del centro muestra tu código.</p>
     </ion-card>
   </section>
 </ion-content>

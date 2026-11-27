@@ -24,6 +24,10 @@ export class MenuPage implements OnInit {
     });
   }
 
+  movimientos(): void {
+    this.router.navigateByUrl('/cliente/movimientos');
+  }
+
   salir(): void {
     this.store.salir();
     this.router.navigateByUrl('/home');

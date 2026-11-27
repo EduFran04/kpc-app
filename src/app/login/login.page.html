@@ -3,13 +3,15 @@
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/home" text=""></ion-back-button>
     </ion-buttons>
-    <ion-title>Iniciar sesión</ion-title>
+    <ion-title>
+      <span class="title-brand"><img src="assets/img/KPC_logo.png" alt=""> Iniciar sesión</span>
+    </ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
   <section class="kpc-screen">
-    <p class="eyebrow">KPC Hardware</p>
+    <img class="brand-logo compact" src="assets/img/logo2.png" alt="KPC Hardware">
     <h1 class="display-name">Tu cuenta</h1>
     <label class="field-label" for="correo">Correo</label>
     <ion-input id="correo" type="email" fill="outline" [(ngModel)]="correo" placeholder="tucorreo@correo.com"></ion-input>

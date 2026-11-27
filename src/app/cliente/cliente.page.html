@@ -4,10 +4,6 @@
       <ion-icon name="home"></ion-icon>
       <ion-label>Inicio</ion-label>
     </ion-tab-button>
-    <ion-tab-button tab="movimientos">
-      <ion-icon name="receipt"></ion-icon>
-      <ion-label>Movimientos</ion-label>
-    </ion-tab-button>
     <button type="button" class="qr-fab" aria-label="Mostrar mi código" (click)="abrirQr()">
       <ion-icon name="qr-code"></ion-icon>
     </button>
@@ -22,20 +18,23 @@
   <ng-template>
     <ion-header>
       <ion-toolbar>
-        <ion-title>Tu código</ion-title>
+        <ion-title>
+          <span class="title-brand"><img src="assets/img/KPC_logo.png" alt=""> Tu código</span>
+        </ion-title>
         <ion-buttons slot="end">
           <ion-button (click)="qrAbierto = false">Cerrar</ion-button>
         </ion-buttons>
       </ion-toolbar>
     </ion-header>
     <ion-content>
-      <section class="kpc-screen" *ngIf="usuario as persona">
+      <section class="kpc-screen qr-sheet" *ngIf="usuario as persona">
+        <img class="brand-logo compact" src="assets/img/logo2.png" alt="KPC Hardware">
         <p class="eyebrow">Muéstralo en caja</p>
+        <h1 class="display-name">{{ persona.nombres }}</h1>
         <p class="code-chip">{{ persona.codigo }}</p>
         <div class="qr-frame">
           <canvas #qrCanvas width="220" height="220"></canvas>
         </div>
-        <p class="muted">Este QR es solo de tus puntos. No sirve para instalar la app.</p>
       </section>
     </ion-content>
   </ng-template>

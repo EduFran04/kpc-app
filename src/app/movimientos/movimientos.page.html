@@ -1,11 +1,17 @@
 <ion-header>
   <ion-toolbar>
-    <ion-title>Movimientos</ion-title>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/cliente/menu" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>
+      <span class="title-brand"><img src="assets/img/KPC_logo.png" alt=""> Movimientos</span>
+    </ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
   <section class="kpc-screen">
+    <img class="brand-logo compact" src="assets/img/logo2.png" alt="KPC Hardware">
     <p class="empty" *ngIf="movimientos.length === 0">Todavía no hay movimientos.</p>
     <article class="movement" *ngFor="let movimiento of movimientos">
       <div>

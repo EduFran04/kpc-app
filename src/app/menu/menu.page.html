@@ -1,16 +1,30 @@
 <ion-header>
   <ion-toolbar>
-    <ion-title>Menú</ion-title>
+    <ion-title>
+      <span class="title-brand"><img src="assets/img/KPC_logo.png" alt=""> Menú</span>
+    </ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
   <section class="kpc-screen" *ngIf="usuario as persona">
-    <img class="brand-logo compact" src="assets/img/KPC_logo.png" alt="">
-    <p class="eyebrow">Cliente</p>
-    <h1 class="display-name">{{ persona.nombres }}</h1>
-    <p class="muted">{{ persona.correo }}</p>
-    <p class="code-chip">{{ persona.codigo }}</p>
+    <img class="brand-logo compact" src="assets/img/logo2.png" alt="KPC Hardware">
+
+    <article class="profile-card">
+      <p class="eyebrow">Perfil</p>
+      <h1 class="display-name">{{ nombreCompleto(persona) }}</h1>
+      <p class="muted">{{ persona.correo }}</p>
+      <p class="code-chip">{{ persona.codigo }}</p>
+    </article>
+
+    <button type="button" class="menu-row" (click)="movimientos()">
+      <span>
+        <strong>Movimientos</strong>
+        <small>Compras, puntos y descuentos</small>
+      </span>
+      <ion-icon name="chevron-forward"></ion-icon>
+    </button>
+
     <div class="stack">
       <ion-button expand="block" class="kpc-primary" (click)="salir()">Cerrar sesión</ion-button>
     </div>

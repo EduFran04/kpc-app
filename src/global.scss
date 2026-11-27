@@ -124,11 +124,19 @@ ion-button.kpc-secondary {
 ion-tab-bar.kpc-tabbar {
   --background: #120f1c;
   --border: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
   border-top: 1px solid var(--kpc-line);
   overflow: visible;
   contain: none;
   height: calc(74px + env(safe-area-inset-bottom));
-  padding-bottom: calc(6px + env(safe-area-inset-bottom));
+  padding: 0 0.35rem calc(6px + env(safe-area-inset-bottom));
+}
+
+ion-tab-bar.kpc-tabbar ion-tab-button {
+  flex: 1 1 0;
+  max-width: none;
 }
 
 ion-tab-button {
@@ -138,17 +146,17 @@ ion-tab-button {
 }
 
 .qr-fab {
-  width: 52px;
-  height: 52px;
-  margin: -16px 0 0;
-  border: 0;
+  width: 58px;
+  height: 58px;
+  margin: -22px 0.35rem 6px;
+  border: 3px solid #120f1c;
   border-radius: 50%;
   background: var(--kpc-red);
   color: #1a0908;
   display: grid;
   place-items: center;
-  box-shadow: 0 8px 18px rgba(250, 47, 30, 0.28);
-  flex: 0 0 52px;
+  box-shadow: 0 10px 22px rgba(250, 47, 30, 0.32);
+  flex: 0 0 58px;
 }
 
 .qr-fab ion-icon {
@@ -233,9 +241,97 @@ ion-content.gate-content::part(scroll) {
     linear-gradient(180deg, #2a1830, #171526);
 }
 
-.dash-hero .brand-logo.compact {
-  width: 120px;
-  margin: 0 0 0.8rem;
+.brand-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+}
+
+.brand-row img:first-child {
+  width: 46px;
+  height: 46px;
+  object-fit: cover;
+  border-radius: 14px;
+}
+
+.brand-row .wordmark {
+  width: 132px;
+  margin: 0;
+}
+
+.title-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.title-brand img {
+  width: 26px;
+  height: 26px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.wordmark {
+  display: block;
+  width: 168px;
+  height: auto;
+  margin: 0.15rem auto 0.85rem;
+}
+
+.profile-card,
+.admin-card {
+  margin-top: 0.2rem;
+  padding: 1rem 1.05rem 1.05rem;
+  background: var(--kpc-raise);
+  border: 1px solid var(--kpc-line);
+  border-radius: 20px;
+}
+
+.admin-card {
+  margin-top: 1.5rem;
+}
+
+.menu-row {
+  width: 100%;
+  margin-top: 0.85rem;
+  padding: 0.95rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  text-align: left;
+  color: var(--kpc-ink);
+  background: var(--kpc-raise);
+  border: 1px solid var(--kpc-line);
+  border-radius: 18px;
+}
+
+.menu-row strong,
+.menu-row small {
+  display: block;
+}
+
+.menu-row small {
+  margin-top: 0.15rem;
+  color: var(--kpc-muted);
+  font-size: 0.78rem;
+}
+
+.menu-row ion-icon {
+  color: var(--kpc-cyan);
+  font-size: 20px;
+}
+
+.qr-sheet {
+  text-align: center;
+}
+
+.qr-sheet .code-chip,
+.qr-sheet .brand-logo {
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .code-chip {

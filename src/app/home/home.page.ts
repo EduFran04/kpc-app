@@ -13,8 +13,4 @@ export class HomePage {
   login(): void {
     this.router.navigateByUrl('/login');
   }
-
-  crearCuenta(): void {
-    this.router.navigateByUrl('/create-account');
-  }
 }

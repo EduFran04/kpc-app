@@ -2,6 +2,7 @@
   "name": "KPC Hardware",
   "short_name": "KPC",
   "description": "Puntos de KPC Hardware",
+  "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
