@@ -18,6 +18,17 @@ export interface ResultadoRegla {
   descuento: number;
 }
 
+export interface CodigoSteamDado {
+  codigo: string;
+  fecha: string;
+}
+
+export interface RegistroCliente {
+  titulo: string;
+  detalle: string;
+  fecha: string;
+}
+
 export interface Usuario {
   id: string;
   nombres: string;
@@ -28,6 +39,7 @@ export interface Usuario {
   fechaNacimiento: string;
   codigo: string;
   codigoSteam?: string;
+  historialSteam?: CodigoSteamDado[];
   rol: Rol;
   puntos: number;
   debeCambiarPassword?: boolean;
@@ -95,6 +107,32 @@ export function calcularRegla(regla: Regla, monto: number): ResultadoRegla {
     return { ok: true, mensaje: '', puntos: beneficio, descuento: 0 };
   }
   return { ok: true, mensaje: '', puntos: 0, descuento: beneficio };
+}
+
+export function registrosDelCliente(usuario: Usuario, movimientos: Movimiento[]): RegistroCliente[] {
+  const codigos = [...(usuario.historialSteam ?? [])];
+  if (usuario.codigoSteam && !codigos.some((item) => item.codigo === usuario.codigoSteam)) {
+    codigos.push({ codigo: usuario.codigoSteam, fecha: '' });
+  }
+  const filas: { orden: number; titulo: string; detalle: string; fecha: string }[] = codigos.map((item) => ({
+    orden: item.fecha ? Date.parse(item.fecha) : 0,
+    titulo: item.codigo,
+    detalle: 'Código STEAM',
+    fecha: item.fecha ? fechaLocal(item.fecha) : '',
+  }));
+  for (const movimiento of movimientos) {
+    if (movimiento.usuarioId !== usuario.id || movimiento.tipo !== 'descuento' || movimiento.descuento <= 0) {
+      continue;
+    }
+    filas.push({
+      orden: Date.parse(movimiento.fecha),
+      titulo: movimiento.reglaNombre,
+      detalle: `Descuento de ${dinero(movimiento.descuento)} en una compra de ${dinero(movimiento.monto)}`,
+      fecha: fechaLocal(movimiento.fecha),
+    });
+  }
+  filas.sort((a, b) => b.orden - a.orden);
+  return filas.map(({ titulo, detalle, fecha }) => ({ titulo, detalle, fecha }));
 }
 
 export function describirRegla(regla: Regla): string {

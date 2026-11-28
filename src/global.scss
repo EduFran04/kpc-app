@@ -30,8 +30,13 @@ ion-app {
     width: min(420px, calc(100% - 24px)) !important;
     transform: translateX(-50%);
     border-radius: 32px;
-    overflow: hidden;
+    overflow: visible;
     box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--kpc-line);
+  }
+
+  ion-router-outlet {
+    border-radius: 32px;
+    overflow: hidden;
   }
 }
 
@@ -626,4 +631,26 @@ ion-content.gate-content::part(scroll) {
 
 .help-card p {
   margin: 0.4rem 0;
+}
+
+.help-card .movement,
+.found-card .movement {
+  margin-top: 0.7rem;
+}
+
+ion-alert.kpc-alert {
+  --background: #221f33;
+  --color: #f6f4fb;
+  --max-width: min(340px, calc(100% - 28px));
+  --max-height: calc(100% - 32px);
+}
+
+ion-alert.kpc-alert::part(header),
+ion-alert.kpc-alert::part(message) {
+  color: #f6f4fb;
+}
+
+ion-alert.kpc-alert::part(button) {
+  color: #36c5f0;
+  font-weight: 700;
 }

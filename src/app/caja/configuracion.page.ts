@@ -1,5 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, NgZone, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { AlertController } from '@ionic/angular';
+import { avisar } from '../core/avisar';
 import { DemoStoreService } from '../core/demo-store.service';
 import { Regla, describirRegla } from '../core/models';
 
@@ -19,6 +21,9 @@ export class ConfiguracionPage implements OnInit {
   constructor(
     private store: DemoStoreService,
     private router: Router,
+    private zone: NgZone,
+    private cambios: ChangeDetectorRef,
+    private alertas: AlertController,
   ) {}
 
   ngOnInit(): void {
@@ -32,11 +37,14 @@ export class ConfiguracionPage implements OnInit {
   }
 
   async guardar(): Promise<void> {
-    this.aviso = '';
-    this.error = (await this.store.guardarReglas(this.reglas)) ?? '';
-    if (!this.error) {
-      this.aviso = 'Los tipos quedaron guardados. La siguiente compra usa estos valores.';
-    }
+    const error = (await this.store.guardarReglas(this.reglas)) ?? '';
+    const aviso = error ? '' : 'Los tipos quedaron guardados. La siguiente compra usa estos valores.';
+    this.zone.run(() => {
+      this.error = error;
+      this.aviso = aviso;
+      this.cambios.detectChanges();
+    });
+    await avisar(this.zone, this.alertas, error ? 'No se guardó' : 'Guardado', error || aviso);
   }
 
   volver(): void {

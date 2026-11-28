@@ -33,6 +33,14 @@
       <p class="client-code">{{ persona.codigo }}</p>
       <p class="muted">Saldo actual: {{ persona.puntos }} puntos</p>
       <p class="muted" *ngIf="persona.codigoSteam">Código STEAM: {{ persona.codigoSteam }}</p>
+      <p class="field-label">Lleva {{ registros.length }} {{ registros.length === 1 ? 'registro' : 'registros' }}</p>
+      <article class="movement" *ngFor="let item of registros">
+        <div>
+          <strong>{{ item.titulo }}</strong>
+          <p class="muted">{{ item.detalle }}</p>
+        </div>
+        <p class="muted" *ngIf="item.fecha">{{ item.fecha }}</p>
+      </article>
       <p class="field-label">Tipo</p>
       <div class="rule-choices">
         <button type="button" *ngFor="let regla of reglas" [class.is-on]="reglaId === regla.id" (click)="reglaId = regla.id">

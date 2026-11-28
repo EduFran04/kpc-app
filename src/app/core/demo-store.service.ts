@@ -66,6 +66,10 @@ export class DemoStoreService {
     return this.dataSubject.value.usuarios.find((usuario) => usuario.id === id) ?? null;
   }
 
+  leerDatos(): DemoData {
+    return this.dataSubject.value;
+  }
+
   async entrar(correo: string, password: string): Promise<string | null> {
     await this.listo;
     const usuario = this.dataSubject.value.usuarios.find(
@@ -89,6 +93,7 @@ export class DemoStoreService {
         return mensaje;
       }
       const codigoCliente = this.nuevoCodigo(data.usuarios);
+      const codigoNuevo = this.nuevoCodigoSteam(data.usuarios, codigoCliente);
       const usuario: Usuario = {
         id: crypto.randomUUID(),
         nombres: cuenta.nombres.trim(),
@@ -98,7 +103,8 @@ export class DemoStoreService {
         telefono: cuenta.telefono.trim(),
         fechaNacimiento: cuenta.fechaNacimiento,
         codigo: codigoCliente,
-        codigoSteam: this.nuevoCodigoSteam(data.usuarios, codigoCliente),
+        codigoSteam: codigoNuevo,
+        historialSteam: [{ codigo: codigoNuevo, fecha: new Date().toISOString() }],
         rol: 'cliente',
         puntos: 0,
         debeCambiarPassword: true,
@@ -129,10 +135,11 @@ export class DemoStoreService {
     if (!existente) {
       return '';
     }
-    if (existente.codigoSteam) {
+    const yaEsta = (existente.historialSteam ?? []).some((item) => item.codigo === existente.codigoSteam);
+    if (existente.codigoSteam && yaEsta) {
       return existente.codigoSteam;
     }
-    let asignado = '';
+    let asignado = existente.codigoSteam ?? '';
     const fallo = await this.cambiar((data) => {
       const normalizado = this.normalizarCodigo(codigo);
       const cliente = data.usuarios.find(
@@ -144,7 +151,13 @@ export class DemoStoreService {
       if (!cliente.codigoSteam) {
         cliente.codigoSteam = this.nuevoCodigoSteam(data.usuarios);
       }
-      asignado = cliente.codigoSteam;
+      if (!cliente.historialSteam) {
+        cliente.historialSteam = [];
+      }
+      if (!cliente.historialSteam.some((item) => item.codigo === cliente.codigoSteam)) {
+        cliente.historialSteam.unshift({ codigo: cliente.codigoSteam ?? '', fecha: new Date().toISOString() });
+      }
+      asignado = cliente.codigoSteam ?? '';
       return null;
     });
     return fallo ? (existente.codigoSteam ?? '') : asignado;

@@ -1,5 +1,7 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, NgZone } from '@angular/core';
 import { Router } from '@angular/router';
+import { AlertController } from '@ionic/angular';
+import { avisar } from '../core/avisar';
 import { DemoStoreService } from '../core/demo-store.service';
 
 @Component({
@@ -18,17 +20,31 @@ export class CambiarClavePage {
   constructor(
     private store: DemoStoreService,
     private router: Router,
+    private zone: NgZone,
+    private cambios: ChangeDetectorRef,
+    private alertas: AlertController,
   ) {}
 
   async guardar(): Promise<void> {
     if (this.password !== this.confirmacion) {
-      this.error = 'Las contraseñas no coinciden.';
+      this.zone.run(() => {
+        this.error = 'Las contraseñas no coinciden.';
+        this.cambios.detectChanges();
+      });
+      await avisar(this.zone, this.alertas, 'No se guardó', 'Las contraseñas no coinciden.');
       return;
     }
-    this.error = (await this.store.cambiarPassword(this.password)) ?? '';
-    if (this.error) {
+    const error = (await this.store.cambiarPassword(this.password)) ?? '';
+    this.zone.run(() => {
+      this.error = error;
+      this.cambios.detectChanges();
+    });
+    if (error) {
+      await avisar(this.zone, this.alertas, 'No se guardó', error);
       return;
     }
-    void this.router.navigateByUrl('/cliente/inicio', { replaceUrl: true });
+    await avisar(this.zone, this.alertas, 'Guardado', 'Tu contraseña quedó guardada.', () => {
+      void this.router.navigateByUrl('/cliente/inicio', { replaceUrl: true });
+    });
   }
 }

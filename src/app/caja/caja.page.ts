@@ -2,8 +2,9 @@ import { ChangeDetectorRef, Component, NgZone, OnDestroy, OnInit } from '@angula
 import { Router } from '@angular/router';
 import { AlertController } from '@ionic/angular';
 import { Html5Qrcode } from 'html5-qrcode';
+import { avisar as mostrarAviso } from '../core/avisar';
 import { DemoStoreService } from '../core/demo-store.service';
-import { Regla, ResultadoRegla, Usuario, calcularRegla, dinero, nombreCompleto } from '../core/models';
+import { Movimiento, Regla, RegistroCliente, ResultadoRegla, Usuario, calcularRegla, dinero, nombreCompleto, registrosDelCliente } from '../core/models';
 
 @Component({
   selector: 'app-caja',
@@ -17,6 +18,7 @@ export class CajaPage implements OnInit, OnDestroy {
   reglaId = 'compra-100';
   reglas: Regla[] = [];
   cliente: Usuario | null = null;
+  registros: RegistroCliente[] = [];
   error = '';
   aviso = '';
   camara = '';
@@ -24,6 +26,7 @@ export class CajaPage implements OnInit, OnDestroy {
   confirmarReset = false;
   private lector: Html5Qrcode | null = null;
   private leyendo = false;
+  private movimientos: Movimiento[] = [];
 
   readonly dinero = dinero;
   readonly nombreCompleto = nombreCompleto;
@@ -38,10 +41,15 @@ export class CajaPage implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.store.data$.subscribe((data) => {
-      this.reglas = data.reglas.filter((regla) => regla.activa);
-      if (!this.reglas.some((regla) => regla.id === this.reglaId) && this.reglas[0]) {
-        this.reglaId = this.reglas[0].id;
-      }
+      this.zone.run(() => {
+        this.movimientos = data.movimientos;
+        this.reglas = data.reglas.filter((regla) => regla.activa);
+        if (!this.reglas.some((regla) => regla.id === this.reglaId) && this.reglas[0]) {
+          this.reglaId = this.reglas[0].id;
+        }
+        this.refrescarRegistros();
+        this.cambios.detectChanges();
+      });
     });
   }
 
@@ -115,6 +123,7 @@ export class CajaPage implements OnInit, OnDestroy {
     await this.store.asegurarCodigoSteam(cliente.codigo);
     this.zone.run(() => {
       this.cliente = this.store.buscarCliente(cliente.codigo);
+      this.refrescarRegistros();
       this.cambios.detectChanges();
     });
   }
@@ -140,23 +149,31 @@ export class CajaPage implements OnInit, OnDestroy {
     }
     this.monto = monto;
     const resultado = await this.store.cargarCompra(this.cliente.codigo, monto, this.reglaId);
-    if (resultado.mensaje) {
-      this.error = resultado.mensaje;
-      this.aviso = '';
-      await this.avisar('No se aplicó', resultado.mensaje);
-      return;
-    }
-    this.error = '';
-    this.cliente = this.store.buscarCliente(this.cliente.codigo);
-    const nombre = this.cliente ? nombreCompleto(this.cliente) : 'el cliente';
-    const saldo = this.cliente?.puntos ?? 0;
-    if (resultado.puntos) {
-      this.aviso = `Listo. Se sumaron ${resultado.puntos} puntos a ${nombre}. Nuevo saldo: ${saldo} puntos.`;
-    } else {
-      this.aviso = `Listo. Descuento de ${dinero(resultado.descuento ?? 0)} con ${resultado.nombre}. El saldo de puntos sigue en ${saldo}.`;
-    }
-    this.monto = null;
-    await this.avisar('Listo', this.aviso);
+    let titulo = 'Listo';
+    let mensaje = '';
+    this.zone.run(() => {
+      if (resultado.mensaje) {
+        this.error = resultado.mensaje;
+        this.aviso = '';
+        titulo = 'No se aplicó';
+        mensaje = resultado.mensaje;
+      } else {
+        this.error = '';
+        this.cliente = this.store.buscarCliente(this.cliente?.codigo ?? '');
+        const nombre = this.cliente ? nombreCompleto(this.cliente) : 'el cliente';
+        const saldo = this.cliente?.puntos ?? 0;
+        if (resultado.puntos) {
+          this.aviso = `Se sumaron ${resultado.puntos} puntos a ${nombre}. Nuevo saldo: ${saldo} puntos.`;
+        } else {
+          this.aviso = `Descuento de ${dinero(resultado.descuento ?? 0)} con ${resultado.nombre}. El saldo sigue en ${saldo} puntos.`;
+        }
+        mensaje = this.aviso;
+        this.monto = null;
+        this.refrescarRegistros();
+      }
+      this.cambios.detectChanges();
+    });
+    await this.avisar(titulo, mensaje);
   }
 
   finalizarCliente(): void {
@@ -165,6 +182,7 @@ export class CajaPage implements OnInit, OnDestroy {
     this.monto = null;
     this.error = '';
     this.aviso = '';
+    this.registros = [];
     this.leyendo = false;
     const puntos = this.reglas.find((regla) => regla.tipo === 'puntos');
     if (puntos) {
@@ -241,7 +259,7 @@ export class CajaPage implements OnInit, OnDestroy {
       const steam = this.cliente.codigoSteam ? ` Código STEAM: ${this.cliente.codigoSteam}.` : '';
       await this.avisar(
         'Código leído',
-        `Se leyó ${this.cliente.codigo}. Cliente: ${nombreCompleto(this.cliente)}. Saldo actual: ${this.cliente.puntos} puntos.${steam} Tipo listo: ${tipo ? tipo.nombre : 'ninguno'}. Escribe el monto y pulsa Aplicar.`
+        `${nombreCompleto(this.cliente)}. Saldo: ${this.cliente.puntos} puntos.${steam} Tipo: ${tipo ? tipo.nombre : 'ninguno'}. Escribe el monto y pulsa Aplicar.`
       );
       return;
     }
@@ -264,14 +282,20 @@ export class CajaPage implements OnInit, OnDestroy {
     return Number.isFinite(numero) ? numero : null;
   }
 
-  private async avisar(titulo: string, mensaje: string): Promise<void> {
-    const alerta = await this.alertas.create({
-      header: titulo,
-      message: mensaje,
-      buttons: ['Entendido'],
-      backdropDismiss: false,
-    });
-    await alerta.present();
+  private refrescarRegistros(): void {
+    if (!this.cliente) {
+      this.registros = [];
+      return;
+    }
+    const fresco = this.store.buscarCliente(this.cliente.codigo);
+    if (fresco) {
+      this.cliente = fresco;
+    }
+    this.registros = registrosDelCliente(this.cliente, this.movimientos);
+  }
+
+  private avisar(titulo: string, mensaje: string): Promise<void> {
+    return mostrarAviso(this.zone, this.alertas, titulo, mensaje);
   }
 
   private async soltarLector(): Promise<void> {

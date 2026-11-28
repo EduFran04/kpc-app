@@ -30,6 +30,14 @@
       <h2>Tu código STEAM</h2>
       <p class="code-chip">{{ persona.codigoSteam }}</p>
       <p class="muted">5% de descuento. Restricciones aplican. Muéstralo en la tienda.</p>
+      <p class="field-label">Lleva {{ registros.length }} {{ registros.length === 1 ? 'registro' : 'registros' }}</p>
+      <article class="movement" *ngFor="let item of registros">
+        <div>
+          <strong>{{ item.titulo }}</strong>
+          <p class="muted">{{ item.detalle }}</p>
+        </div>
+        <p class="muted" *ngIf="item.fecha">{{ item.fecha }}</p>
+      </article>
     </ion-card>
 
     <div class="stack">
