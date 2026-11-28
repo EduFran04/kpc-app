@@ -427,6 +427,7 @@ ion-content.gate-content::part(scroll) {
 
 .points-card.lift {
   margin-top: -2rem;
+  margin-bottom: 1.15rem;
   padding: 1.15rem 0.7rem 1.05rem;
   background:
     linear-gradient(var(--kpc-raise), var(--kpc-raise)) padding-box,
