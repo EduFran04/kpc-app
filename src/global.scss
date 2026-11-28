@@ -633,9 +633,24 @@ ion-content.gate-content::part(scroll) {
   margin: 0.4rem 0;
 }
 
-.help-card .movement,
-.found-card .movement {
-  margin-top: 0.7rem;
+.help-card .registro,
+.found-card .registro {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--kpc-line);
+}
+
+.help-card .registro strong,
+.found-card .registro strong {
+  display: block;
+}
+
+.help-card .registro p,
+.found-card .registro p {
+  margin: 0.2rem 0 0;
+  color: var(--kpc-muted);
+  font-size: 0.82rem;
+  line-height: 1.35;
 }
 
 ion-alert.kpc-alert {

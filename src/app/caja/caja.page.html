@@ -34,12 +34,10 @@
       <p class="muted">Saldo actual: {{ persona.puntos }} puntos</p>
       <p class="muted" *ngIf="persona.codigoSteam">Código STEAM: {{ persona.codigoSteam }}</p>
       <p class="field-label">Lleva {{ registros.length }} {{ registros.length === 1 ? 'registro' : 'registros' }}</p>
-      <article class="movement" *ngFor="let item of registros">
-        <div>
-          <strong>{{ item.titulo }}</strong>
-          <p class="muted">{{ item.detalle }}</p>
-        </div>
-        <p class="muted" *ngIf="item.fecha">{{ item.fecha }}</p>
+      <article class="registro" *ngFor="let item of registros">
+        <strong>{{ item.titulo }}</strong>
+        <p>{{ item.detalle }}</p>
+        <p *ngIf="item.fecha">{{ item.fecha }}</p>
       </article>
       <p class="field-label">Tipo</p>
       <div class="rule-choices">
